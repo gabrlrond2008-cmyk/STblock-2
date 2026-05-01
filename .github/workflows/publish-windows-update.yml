@@ -1,0 +1,49 @@
+name: Publish Windows Update
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_notes:
+        description: 'Notas de release en Markdown'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  publish-windows-update:
+    runs-on: windows-2019
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate updates token exists
+        shell: bash
+        run: |
+          if [ -z "${{ secrets.UPDATES_REPO_TOKEN }}" ]; then
+            echo "Missing secret: UPDATES_REPO_TOKEN"
+            exit 1
+          fi
+
+      - name: Show target version
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "Publishing version $VERSION to STB-Academy/stblock-updates"
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '16.x'
+
+      - name: Npm Install
+        run: npm ci
+
+      - name: Build and publish update release
+        env:
+          GA_ID: ${{ secrets.GA_ID }}
+          GITHUB_TOKEN: ${{ secrets.UPDATES_REPO_TOKEN }}
+          GH_TOKEN: ${{ secrets.UPDATES_REPO_TOKEN }}
+          NODE_ENV: production
+          NODE_OPTIONS: --max_old_space_size=4096
+        run: npm run publish

@@ -50,19 +50,15 @@ Luego:
 2. haces push
 3. entras a GitHub
 4. abres **Actions**
-5. ejecutas el workflow **Publish Windows Release**
-6. pones el tag igual a la versión:
-   - ejemplo `v1.0.1`
+5. ejecutas el workflow **Publish Windows Update**
 
 ## Qué hace el workflow
 
 El workflow:
 
-- valida que el tag coincide con `package.json`
-- crea el tag si no existe
-- crea la release en GitHub
+- lee la versión de `package.json`
 - compila Windows
-- sube los artefactos a la release
+- publica los artefactos en el repo público de actualizaciones
 
 ## Importante sobre actualizaciones para clientes
 
@@ -72,7 +68,7 @@ El repo privado te sirve muy bien para:
 - código fuente
 - automatización
 
-Pero **un repo privado no es el mejor canal final para que clientes externos descarguen updates automáticamente**.
+Pero **un repo privado no es el canal final de updates para clientes**.
 
 Para clientes finales, lo recomendable es:
 
@@ -84,3 +80,8 @@ La opción más simple después es crear un repo público solo para releases, po
 - `STB-Academy/stblock-updates`
 
 y dejar este repo privado solo para desarrollo.
+
+## Flujo final recomendado
+
+- `STB-Academy/stblock-desktop`: privado, código fuente
+- `STB-Academy/stblock-updates`: público, binarios y actualizaciones
