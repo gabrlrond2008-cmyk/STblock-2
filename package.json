@@ -3,7 +3,7 @@
   "productName": "STBlock",
   "description": "STBlock desktop application for programming and robotics",
   "author": "STB Academy",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "displayVersion": "1.0",
   "license": "MIT",
   "scripts": {
