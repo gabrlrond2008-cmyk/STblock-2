@@ -1,0 +1,81 @@
+name: Publish Windows Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Tag de release, por ejemplo v1.0.1'
+        required: true
+        default: 'v1.0.1'
+      release_name:
+        description: 'Nombre visible de la release'
+        required: true
+        default: 'STBlock v1.0.1'
+      release_notes:
+        description: 'Notas de release en Markdown'
+        required: false
+        default: ''
+      draft:
+        description: 'Crear la release como borrador'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish-windows:
+    runs-on: windows-2019
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate tag matches package version
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          EXPECTED_TAG="v${VERSION}"
+          if [ "${{ github.event.inputs.tag_name }}" != "$EXPECTED_TAG" ]; then
+            echo "package.json version is $VERSION but tag input is ${{ github.event.inputs.tag_name }}"
+            exit 1
+          fi
+
+      - name: Create tag if missing
+        shell: bash
+        run: |
+          git fetch --tags
+          if git rev-parse "${{ github.event.inputs.tag_name }}" >/dev/null 2>&1; then
+            echo "Tag already exists"
+          else
+            git tag "${{ github.event.inputs.tag_name }}"
+            git push origin "${{ github.event.inputs.tag_name }}"
+          fi
+
+      - name: Create GitHub release
+        id: create_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag_name }}
+          name: ${{ github.event.inputs.release_name }}
+          body: ${{ github.event.inputs.release_notes }}
+          draft: ${{ github.event.inputs.draft }}
+          prerelease: false
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '16.x'
+
+      - name: Npm Install
+        run: npm ci
+
+      - name: Build and Publish Windows
+        env:
+          GA_ID: ${{ secrets.GA_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_ENV: production
+          NODE_OPTIONS: --max_old_space_size=4096
+        run: npm run publish
