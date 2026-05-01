@@ -7,7 +7,7 @@ appId: com.stbacademy.stblock
 productName: "STBlock"
 publish:
   - provider: github
-    owner: stb-academy
+    owner: STB-Academy
     repo: stblock-desktop
     private: true
     releaseType: release
