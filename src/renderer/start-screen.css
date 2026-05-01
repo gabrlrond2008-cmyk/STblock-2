@@ -1,0 +1,279 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 2rem;
+    background:
+        radial-gradient(circle at top left, rgba(37, 107, 70, 0.45), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(22, 78, 99, 0.22), transparent 30%),
+        linear-gradient(135deg, #07110c 0%, #0d1e15 48%, #060d09 100%);
+    color: #f3fff7;
+}
+
+.panel {
+    width: min(1240px, 100%);
+    min-height: calc(100vh - 4rem);
+    display: grid;
+    grid-template-columns: 1.15fr 0.95fr;
+    gap: 1.5rem;
+}
+
+.heroCard,
+.actionsCard {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(151, 255, 198, 0.12);
+    border-radius: 32px;
+    background: rgba(8, 18, 13, 0.88);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(18px);
+}
+
+.heroCard {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.7rem;
+}
+
+.heroCard::before,
+.actionsCard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(140deg, rgba(50, 180, 104, 0.12), transparent 38%, transparent 62%, rgba(16, 79, 48, 0.16));
+}
+
+.brandRow {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.brandMark {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 28px rgba(31, 151, 89, 0.28));
+}
+
+.brandText {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.eyebrow {
+    font-size: 0.88rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #89d7ac;
+}
+
+.title {
+    margin: 0;
+    font-size: clamp(2.3rem, 4vw, 4rem);
+    line-height: 1.02;
+    font-weight: 800;
+}
+
+.subtitle {
+    margin: 0;
+    max-width: 32rem;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: rgba(236, 249, 240, 0.78);
+}
+
+.mascotWrap {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 260px;
+}
+
+.mascot {
+    width: min(100%, 420px);
+    max-height: 58vh;
+    object-fit: contain;
+    transform: translateY(10px);
+    filter: drop-shadow(0 26px 46px rgba(0, 0, 0, 0.45));
+}
+
+.actionsCard {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1.5rem;
+}
+
+.actionHeader {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.sectionLabel {
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #7dd19e;
+}
+
+.sectionTitle {
+    margin: 0;
+    font-size: 1.7rem;
+    font-weight: 800;
+}
+
+.options {
+    display: grid;
+    gap: 0.9rem;
+}
+
+.optionButton,
+.continueButton {
+    position: relative;
+    width: 100%;
+    text-align: left;
+    border: 1px solid rgba(115, 214, 153, 0.14);
+    border-radius: 24px;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.optionButton {
+    min-height: 112px;
+    padding: 1.1rem 1.2rem;
+    background: linear-gradient(180deg, rgba(15, 32, 23, 0.94), rgba(8, 18, 13, 0.98));
+}
+
+.continueButton {
+    margin-top: auto;
+    min-height: 92px;
+    padding: 1rem 1.1rem;
+    background: rgba(11, 23, 16, 0.94);
+}
+
+.optionButton:hover,
+.continueButton:hover {
+    transform: translateY(-2px);
+    border-color: rgba(115, 214, 153, 0.32);
+    box-shadow: 0 18px 32px rgba(0, 0, 0, 0.28);
+}
+
+.optionButton:disabled,
+.continueButton:disabled {
+    cursor: wait;
+    opacity: 0.66;
+    transform: none;
+    box-shadow: none;
+}
+
+.optionButtonPrimary {
+    background: linear-gradient(140deg, rgba(18, 86, 54, 0.98), rgba(9, 37, 24, 0.98));
+}
+
+.optionButtonSecondary {
+    background: linear-gradient(140deg, rgba(10, 30, 22, 0.98), rgba(8, 18, 13, 0.98));
+}
+
+.optionTop {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+    height: 100%;
+}
+
+.optionTitle {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.optionBadge {
+    padding: 0.38rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(132, 238, 173, 0.12);
+    color: #94e4b5;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.optionDescription {
+    margin: 0;
+    color: rgba(237, 248, 241, 0.8);
+    line-height: 1.55;
+}
+
+.continueTitle {
+    margin: 0 0 0.35rem;
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9adeb7;
+}
+
+.continueProject {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.continuePath {
+    margin: 0.35rem 0 0;
+    color: rgba(220, 240, 227, 0.62);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.continueEmpty {
+    margin-top: auto;
+    padding: 1rem;
+    border: 1px dashed rgba(106, 173, 132, 0.22);
+    border-radius: 20px;
+    color: rgba(219, 237, 226, 0.65);
+    background: rgba(10, 20, 15, 0.72);
+}
+
+.loadingText {
+    color: #c3f3d6;
+}
+
+@media (max-width: 1080px) {
+    .overlay {
+        padding: 1rem;
+    }
+
+    .panel {
+        min-height: auto;
+        grid-template-columns: 1fr;
+    }
+
+    .heroCard,
+    .actionsCard {
+        border-radius: 24px;
+    }
+
+    .heroCard {
+        gap: 1.5rem;
+    }
+
+    .mascot {
+        max-height: 320px;
+    }
+
+    .optionButton {
+        min-height: 88px;
+    }
+}
