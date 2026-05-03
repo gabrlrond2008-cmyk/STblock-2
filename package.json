@@ -35,7 +35,9 @@
     "dist": "npm run clean && npm run compile && npm run fetch:all && npm run doBuild -- --mode=dist",
     "publish": "npm run clean && npm run compile && npm run fetch:all  && npm run doBuild -- --mode=publish",
     "test": "npm run test:lint",
-    "test:lint": "eslint --cache --color --ext .jsx,.js src scripts"
+    "test:lint": "eslint --cache --color --ext .jsx,.js src scripts",
+    "deploy:web": "cd node_modules/openblock-gui && npm run build && cd ../.. && powershell -ExecutionPolicy Bypass -File \"C:\\Users\\bello\\OneDrive\\Desktop\\paginas\\stb\\back actual\\principal1\\principal1\\project-bolt-sb1-8omckmhw\\project\\deploy-to-wp.ps1\"",
+    "deploy:all": "npm run deploy:web && npm run publish"
   },
   "repository": {
     "type": "git",

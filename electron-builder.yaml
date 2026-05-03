@@ -8,7 +8,7 @@ productName: "STBlock"
 publish:
   - provider: github
     owner: STB-Academy
-    repo: stblock-updates
+    repo: stblock-desktop
     private: false
     releaseType: release
 artifactName: "STBlock_v${version}_${os}_${arch}.${ext}"
