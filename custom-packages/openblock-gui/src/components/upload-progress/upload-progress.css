@@ -1,0 +1,69 @@
+@import "../../css/colors.css";
+@import "../../css/units.css";
+
+.modal-content {
+    width: 700px;
+}
+
+.body {
+    background: $ui-white;
+}
+
+.bottom-area {
+    background-color: $ui-white;
+    text-align: center;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    padding-bottom: .75rem;
+    padding-left: .75rem;
+    padding-right: .75rem;
+}
+
+.instructions {
+    text-align: center;
+}
+
+.connection-button {
+    height: 38px;
+    padding: 0 1rem;
+    border-radius: $button-radius;
+    background: $motion-primary;
+    color: white;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: background-color 150ms ease, transform 150ms ease, opacity 150ms ease;
+}
+
+.connection-button:hover {
+    background-color: $motion-tertiary;
+}
+
+.connection-button:active {
+    transform: translateY(1px);
+}
+
+.connection-button:disabled {
+    background: $motion-transparent;
+}
+
+.terminal-warper{
+    height: 300px;
+    background-color: $ui-primary;
+    margin-bottom: 20px;
+    border-radius: $button-radius;
+    transition: background-color 150ms ease;
+}
+
+.terminal-text{
+    padding: 20px;
+	white-space: pre-line;
+    user-select:text;
+}

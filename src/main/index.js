@@ -10,6 +10,7 @@ import {getFilterForExtension} from './FileFilters';
 import telemetry from './OpenblockDesktopTelemetry';
 import Updater from './OpenblockDesktopUpdater';
 import DesktopLink from './OpenblockDesktopLink.js';
+import VelxioBackendLink from './VelxioBackendLink.js';
 import MacOSMenu from './MacOSMenu';
 import log from '../common/log.js';
 import {displayVersion, productName} from '../../package.json';
@@ -21,12 +22,24 @@ import locales from 'openblock-l10n/locales/desktop-msgs';
 
 const storage = new ElectronStore();
 
+// Prevent app crashes due to unhandled errors in the main process
+process.on('uncaughtException', err => {
+    console.error('[FATAL] Uncaught exception in main process:', err);
+    log.error(`[FATAL] Uncaught exception: ${err.message}`);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('[FATAL] Unhandled promise rejection in main process:', reason);
+    log.error(`[FATAL] Unhandled rejection: ${reason}`);
+});
+
 // Usar `en` como locale interno para mostrar español a través de la capa local de traducción.
 if (!storage.get('locale') || storage.get('locale') === 'zh-cn' || storage.get('locale') === 'zh-tw' || storage.get('locale') === 'es') {
     storage.set('locale', 'en');
 }
 
 const desktopLink = new DesktopLink();
+const velxioLink = new VelxioBackendLink();
 
 formatMessage.setup({translations: locales});
 
@@ -512,6 +525,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('will-quit', () => {
+    velxioLink.stop();
     telemetry.appWillClose();
 });
 
@@ -574,6 +588,7 @@ app.on('ready', () => {
     _windows.loading = createLoadingWindow();
     _windows.loading.once('show', () => {
         desktopLink.start();
+        velxioLink.start();
 
         _windows.main = createMainWindow();
         _windows.main.on('closed', () => {
@@ -596,15 +611,37 @@ app.on('ready', () => {
             _windows.privacy.hide();
         });
 
-        // Show the loading presentation first, then reveal the main window once it is ready.
+        // Send status updates to the loading window so the user knows what's happening
+        const updateLoadingStatus = (status) => {
+            if (_windows.loading && !_windows.loading.isDestroyed()) {
+                _windows.loading.webContents.send('loading-status', status);
+            }
+        };
+
+        updateLoadingStatus('Iniciando servicios...');
+
+        // Wait for the renderer to signal that React has fully mounted and rendered,
+        // then show the main window. This prevents visual jank from components
+        // appearing progressively on screen. A 15-second timeout prevents hanging.
+        const timeout = setTimeout(() => {
+            _windows.main.show();
+            if (_windows.loading) {
+                _windows.loading.close();
+                delete _windows.loading;
+            }
+        }, 15000);
+
         _windows.main.once('ready-to-show', () => {
-            setTimeout(() => {
-                _windows.main.show();
-                if (_windows.loading) {
-                    _windows.loading.close();
-                    delete _windows.loading;
-                }
-            }, 1800);
+            updateLoadingStatus('Renderizando interfaz...');
+        });
+
+        ipcMain.once('app-fully-loaded', () => {
+            clearTimeout(timeout);
+            _windows.main.show();
+            if (_windows.loading) {
+                _windows.loading.close();
+                delete _windows.loading;
+            }
         });
     });
 });
@@ -696,4 +733,54 @@ ipcMain.handle('load-last-project-data', async () => {
         title: lastProjectTitle || path.basename(lastProjectPath, path.extname(lastProjectPath)),
         projectData
     };
+});
+
+// Allows the renderer to query the last saved project path without loading the full project data
+ipcMain.handle('get-last-project-path', async () => {
+    const lastProjectPath = storage.get('lastProjectPath');
+    if (!lastProjectPath) return null;
+    const exists = await fs.pathExists(lastProjectPath);
+    if (!exists) {
+        storage.delete('lastProjectPath');
+        storage.delete('lastProjectTitle');
+        return null;
+    }
+    return lastProjectPath;
+});
+
+// Direct file overwrite: renderer sends project data + path, main process writes to disk
+// Used by the "Save" button to overwrite the existing file without showing a dialog
+ipcMain.handle('save-project-direct', async (event, {path: filePath, data}) => {
+    try {
+        // data arrives as ArrayBuffer or Buffer via IPC structured clone
+        const buffer = Buffer.from(new Uint8Array(data));
+        await fs.writeFile(filePath, buffer);
+        const extName = path.extname(filePath);
+        const newProjectTitle = path.basename(filePath, extName);
+        storage.set('lastProjectPath', filePath);
+        storage.set('lastProjectTitle', newProjectTitle);
+        // Notify the renderer to update the project title shown in the UI
+        const mainWindow = _windows && _windows.main;
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('setTitleFromSave', {title: newProjectTitle});
+        }
+        return {success: true, path: filePath, title: newProjectTitle};
+    } catch (err) {
+        return {success: false, error: err.message};
+    }
+});
+
+// Called by SBFileUploaderHOC when a file is opened via "Cargar"
+// Stores the original file path so the "Guardar" button can overwrite it silently.
+ipcMain.handle('set-last-project-path', async (event, filePath) => {
+    try {
+        if (!filePath) return {success: false};
+        const extName = path.extname(filePath);
+        const newProjectTitle = path.basename(filePath, extName);
+        storage.set('lastProjectPath', filePath);
+        storage.set('lastProjectTitle', newProjectTitle);
+        return {success: true};
+    } catch (err) {
+        return {success: false, error: err.message};
+    }
 });

@@ -23,6 +23,18 @@ const overrides = [
     {
         source: 'custom-packages/openblock-blocks/generators/arduino/arduino.js',
         target: 'node_modules/openblock-blocks/generators/arduino/arduino.js'
+    },
+    {
+        source: 'custom-packages/openblock-gui/src/components/hardware-header/hardware-header.css',
+        target: 'node_modules/openblock-gui/src/components/hardware-header/hardware-header.css'
+    },
+    {
+        source: 'custom-packages/openblock-gui/src/components/hardware-console/hardware-console.css',
+        target: 'node_modules/openblock-gui/src/components/hardware-console/hardware-console.css'
+    },
+    {
+        source: 'custom-packages/openblock-gui/src/containers/hardware-console.jsx',
+        target: 'node_modules/openblock-gui/src/containers/hardware-console.jsx'
     }
 ];
 

@@ -12,13 +12,11 @@ import {FormattedMessage} from 'react-intl';
 import {
     LoadingState,
     LoadingStates,
-    onFetchedProjectData,
     onLoadedProject,
-    defaultProjectId,
     requestNewProject,
-    requestProjectUpload,
-    setProjectId
+    requestProjectUpload
 } from 'openblock-gui/src/reducers/project-state';
+import defaultProject from 'openblock-gui/src/lib/default-project/project-data';
 import {
     openLoadingProject,
     closeLoadingProject,
@@ -29,6 +27,7 @@ import {
 import {setUpdate} from 'openblock-gui/src/reducers/update';
 import {setDeviceData} from 'openblock-gui/src/reducers/device-data';
 import {setProjectTitle} from 'openblock-gui/src/reducers/project-title';
+import {setUploadMode, setSupportSwitchMode} from 'openblock-gui/src/reducers/program-mode';
 
 import analytics, {initialAnalytics} from 'openblock-gui/src/lib/analytics';
 import MessageBoxType from 'openblock-gui/src/lib/message-box.js';
@@ -36,14 +35,8 @@ import {makeDeviceLibrary} from 'openblock-gui/src//lib/libraries/devices/index.
 
 import ElectronStorageHelper from '../common/ElectronStorageHelper';
 
-import StartScreen from './start-screen.jsx';
 import showPrivacyPolicy from './showPrivacyPolicy';
 
-/**
- * Higher-order component to add desktop logic to the GUI.
- * @param {Component} WrappedComponent - a GUI-like component to wrap.
- * @returns {Component} - a component similar to GUI with desktop-specific logic added.
- */
 const ScratchDesktopGUIHOC = function (WrappedComponent) {
     class ScratchDesktopGUIComponent extends React.Component {
         constructor (props) {
@@ -51,66 +44,41 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
             this.state = {
                 isLoadingLastProject: false,
                 lastProjectInfo: null,
-                showStartScreen: true
+                showStartScreen: false,
+                guiKey: 0
             };
             bindAll(this, [
                 'handleContinueLastProject',
                 'handleOpenDeviceFlow',
-                'handleOpenGameFlow',
                 'handleProjectTelemetryEvent',
                 'handleSetTitleFromSave',
                 'handleShowMessageBox',
                 'handleStorageInit',
                 'handleUpdateProjectTitle'
             ]);
-            this.props.onLoadingStarted();
-            ipcRenderer.invoke('get-initial-project-data').then(async initialProjectData => {
-                const hasInitialProject = initialProjectData && (initialProjectData.length > 0);
-                this.setState({showStartScreen: !hasInitialProject});
-                this.props.onHasInitialProject(hasInitialProject, this.props.loadingState);
-                if (!hasInitialProject) {
-                    this.props.onLoadingCompleted();
-                    ipcRenderer.send('loading-completed');
-                    return;
-                }
-                // Update device list
-                await this.props.vm.extensionManager.getDeviceList().then(data => {
-                    this.props.onSetDeviceData(makeDeviceLibrary(data));
-                })
-                    .catch(() => {
-                        this.props.onSetDeviceData(makeDeviceLibrary());
-                    });
-                this.props.vm.loadProject(initialProjectData).then(
-                    () => {
-                        this.props.onLoadingCompleted();
-                        ipcRenderer.send('loading-completed');
-                        this.props.onLoadedProject(this.props.loadingState, true);
-                    },
-                    e => {
-                        this.props.onLoadingCompleted();
-                        ipcRenderer.send('loading-completed');
-                        this.props.onLoadedProject(this.props.loadingState, false);
-                        dialog.showMessageBox(remote.getCurrentWindow(), {
-                            type: 'error',
-                            title: 'Failed to load project',
-                            message: 'Invalid or corrupt project file.',
-                            detail: e.message
-                        });
 
-                        // this effectively sets the default project ID
-                        // TODO: maybe setting the default project ID should be implicit in `requestNewProject`
-                        this.props.onHasInitialProject(false, this.props.loadingState);
+            // Set loading state immediately
+            this.props.onHasInitialProject(false, this.props.loadingState);
 
-                        // restart as if we didn't have an initial project to load
-                        this.props.onRequestNewProject();
-                    }
-                );
-            });
+            // Close loading modal immediately
+            this.props.onLoadingCompleted();
+            ipcRenderer.send('loading-completed');
+
+            // Force device/upload mode from the start so stage is hidden and code panel is shown
+            this.props.onSetUploadMode();
+            this.props.onSetSupportSwitchMode(false);
+
             ipcRenderer.send('set-locale', this.props.locale);
         }
         componentDidMount () {
-            // replace navigator.clipboard.readText to Electron's clipboard.readText
             navigator.clipboard.readText = () => Promise.resolve(clipboard.readText());
+
+            // Auto-load: skip start screen, go directly to device mode
+            this.initDeviceMode();
+
+            // Signal main process that GUI has fully mounted and rendered
+            // This ensures the window only becomes visible after everything is ready
+            ipcRenderer.send('app-fully-loaded');
 
             ipcRenderer.on('setTitleFromSave', this.handleSetTitleFromSave);
             ipcRenderer.invoke('get-last-project-info').then(lastProjectInfo => {
@@ -121,20 +89,22 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
             });
             ipcRenderer.on('setUserId', (event, args) => {
                 initialAnalytics(args);
-                // Register "base" page view
                 analytics.send({hitType: 'pageview', page: '/community/electron'});
             });
             ipcRenderer.on('setPlatform', (event, args) => {
                 this.platform = args;
             });
         }
-        componentWillUnmount () {
-            ipcRenderer.removeListener('setTitleFromSave', this.handleSetTitleFromSave);
-        }
         componentDidUpdate (prevProps) {
             if (prevProps.locale !== this.props.locale) {
                 ipcRenderer.send('set-locale', this.props.locale);
             }
+            if (this.props.loadingState === LoadingState.ERROR) {
+                this.props.onHasInitialProject(false, this.props.loadingState);
+            }
+        }
+        componentWillUnmount () {
+            ipcRenderer.removeListener('setTitleFromSave', this.handleSetTitleFromSave);
         }
         handleClickAbout () {
             ipcRenderer.send('open-about-window');
@@ -176,6 +146,11 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
                     throw new Error('No se encontro el proyecto reciente guardado.');
                 }
 
+                // Mount GUI first, then load project
+                this.setState({
+                    showStartScreen: false
+                });
+
                 this.props.onRequestProjectUpload(this.props.loadingState);
                 await this.props.vm.loadProject(lastProject.projectData);
                 this.props.onLoadedProject(LoadingState.LOADING_VM_FILE_UPLOAD, true);
@@ -185,8 +160,7 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
                     lastProjectInfo: {
                         path: lastProject.path,
                         title: lastProject.title
-                    },
-                    showStartScreen: false
+                    }
                 });
             } catch (e) {
                 this.setState({isLoadingLastProject: false});
@@ -198,24 +172,77 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
                 });
             }
         }
-        handleOpenDeviceFlow () {
-            this.setState({showStartScreen: false}, () => {
+        initDeviceMode () {
+            // Guard: VM might not be ready yet
+            if (!this.props.vm || !this.props.vm.extensionManager || !this.props.vm.runtime) return;
+
+            // Load device list, load default project, then auto-select a default device
+            Promise.all([
+                this.props.vm.extensionManager.getDeviceList()
+                    .then(data => {
+                        this._deviceDataList = makeDeviceLibrary(data);
+                        this.props.onSetDeviceData(this._deviceDataList);
+                    })
+                    .catch(() => {
+                        this._deviceDataList = makeDeviceLibrary();
+                        this.props.onSetDeviceData(this._deviceDataList);
+                    }),
+                defaultProject()
+            ]).then(([, projectJson]) => {
+                this.setState({showStartScreen: false, guiKey: Date.now()}, () => {
+                    this.props.onLoadingStarted();
+                    this.props.vm.loadProject(projectJson)
+                        .then(() => {
+                            this.props.onLoadedProject(this.props.loadingState, false, true);
+                            this.props.onLoadingCompleted();
+                            // Auto-select default device
+                            const defaultDevice = (this._deviceDataList || []).find(d =>
+                                d.deviceId === 'arduinoUno' || d.deviceId === 'stbBoardV2'
+                            );
+                            if (defaultDevice) {
+                                this.props.vm.extensionManager.loadDeviceURL(defaultDevice)
+                                    .then(() => {
+                                        // Install device extensions
+                                        this.props.vm.extensionManager.getDeviceExtensionsList()
+                                            .then(() => {
+                                                this.props.vm.installDeviceExtensions(
+                                                    defaultDevice.deviceExtensions || []
+                                                );
+                                            })
+                                            .catch(() => {});
+                                    })
+                                    .catch(() => {});
+                            }
+                            // Force upload mode
+                            this.props.vm.runtime.setRealtimeMode(false);
+                        })
+                        .catch(() => {
+                            this.props.onLoadingCompleted();
+                        });
+                });
+            });
+        }
+        async handleOpenDeviceFlow () {
+            this.setState({showStartScreen: false, guiKey: Date.now()}, async () => {
+                try {
+                    this.props.onLoadingStarted();
+                    const projectJson = defaultProject();
+                    await this.props.vm.loadProject(projectJson);
+                    this.props.onLoadedProject(this.props.loadingState, false, true);
+                } catch (e) {
+                    console.error('Failed to load default project:', e);
+                } finally {
+                    this.props.onLoadingCompleted();
+                }
                 window.setTimeout(() => {
                     this.props.onOpenDeviceLibrary();
                 }, 120);
             });
         }
-        handleOpenGameFlow () {
-            this.setState({showStartScreen: false});
-        }
         handleUpdateProjectTitle (newTitle) {
             this.setState({projectTitle: newTitle});
         }
         handleShowMessageBox (type, message) {
-            /**
-             * To avoid the electron bug: the input-box lose focus after call alert or confirm on windows platform.
-             * https://github.com/electron/electron/issues/19977
-            */
             if (this.platform === 'win32') {
                 let options;
                 if (type === MessageBoxType.confirm) {
@@ -237,9 +264,9 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
                 return false;
             }
             if (type === 'confirm') {
-                return confirm(message); // eslint-disable-line no-alert
+                return confirm(message);
             }
-            return alert(message); // eslint-disable-line no-alert
+            return alert(message);
         }
         render () {
             const childProps = omit(this.props, Object.keys(ScratchDesktopGUIComponent.propTypes));
@@ -251,6 +278,7 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
             return (
                 <React.Fragment>
                     <WrappedComponent
+                        key={this.state.guiKey}
                         canEditTitle
                         canModifyCloudData={false}
                         canSave={false}
@@ -304,16 +332,6 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
                         // allow passed-in props to override any of the above
                         {...childProps}
                     />
-                    {this.state.showStartScreen ? (
-                        <StartScreen
-                            isEditorReady={isEditorReady}
-                            isLoadingLastProject={this.state.isLoadingLastProject}
-                            lastProjectInfo={this.state.lastProjectInfo}
-                            onContinueProject={this.handleContinueLastProject}
-                            onOpenDevice={this.handleOpenDeviceFlow}
-                            onOpenGame={this.handleOpenGameFlow}
-                        />
-                    ) : null}
                 </React.Fragment>
             );
         }
@@ -322,7 +340,6 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
     ScratchDesktopGUIComponent.propTypes = {
         loadingState: PropTypes.oneOf(LoadingStates),
         locale: PropTypes.string.isRequired,
-        onFetchedInitialProjectData: PropTypes.func,
         onHasInitialProject: PropTypes.func,
         onLoadedProject: PropTypes.func,
         onLoadingCompleted: PropTypes.func,
@@ -334,7 +351,8 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
         onTelemetrySettingsClicked: PropTypes.func,
         onSetDeviceData: PropTypes.func.isRequired,
         onSetUpdate: PropTypes.func,
-        // using PropTypes.instanceOf(VM) here will cause prop type warnings due to VM mismatch
+        onSetUploadMode: PropTypes.func,
+        onSetSupportSwitchMode: PropTypes.func,
         vm: GUIComponent.WrappedComponent.propTypes.vm
     };
     const mapStateToProps = state => {
@@ -350,25 +368,27 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
         onLoadingCompleted: () => dispatch(closeLoadingProject()),
         onHasInitialProject: (hasInitialProject, loadingState) => {
             if (hasInitialProject) {
-                // emulate sb-file-uploader
                 return dispatch(requestProjectUpload(loadingState));
             }
 
-            // `createProject()` might seem more appropriate but it's not a valid state transition here
-            // setting the default project ID is a valid transition from NOT_LOADED and acts like "create new"
-            return dispatch(setProjectId(defaultProjectId));
+            dispatch({
+                type: 'scratch-gui/project-state/RETURN_TO_SHOWING'
+            });
         },
-        onFetchedInitialProjectData: (projectData, loadingState) =>
-            dispatch(onFetchedProjectData(projectData, loadingState)),
         onLoadedProject: (loadingState, loadSuccess) => {
             const canSaveToServer = false;
-            return dispatch(onLoadedProject(loadingState, canSaveToServer, loadSuccess));
+            const action = onLoadedProject(loadingState, canSaveToServer, loadSuccess);
+            if (action) {
+                return dispatch(action);
+            }
         },
         onOpenDeviceLibrary: () => dispatch(openDeviceLibrary()),
         onRequestNewProject: () => dispatch(requestNewProject(false)),
         onRequestProjectUpload: loadingState => dispatch(requestProjectUpload(loadingState)),
         onSetDeviceData: data => dispatch(setDeviceData(data)),
         onSetProjectTitle: title => dispatch(setProjectTitle(title)),
+        onSetUploadMode: () => dispatch(setUploadMode()),
+        onSetSupportSwitchMode: state => dispatch(setSupportSwitchMode(state)),
         onSetUpdate: arg => {
             dispatch(setUpdate(arg));
             dispatch(openUpdateModal());

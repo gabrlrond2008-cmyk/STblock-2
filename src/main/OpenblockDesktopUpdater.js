@@ -16,10 +16,15 @@ class OpenblockDesktopUpdater {
 
         autoUpdater.autoDownload = false;
 
+        // Configurar el logger de actualizaciones para todos los entornos
+        autoUpdater.logger = log;
+        autoUpdater.logger.transports.file.level = 'info';
+
+        // Omitir verificación de firma en Windows para instaladores no firmados
+        autoUpdater.verifyUpdateCodeSignature = () => Promise.resolve(null);
+
         const appPath = app.getAppPath();
         if (appPath.search(/main/g) !== -1) {
-            autoUpdater.logger = log;
-            autoUpdater.logger.transports.file.level = 'info';
             autoUpdater.updateConfigPath = path.join(appPath, '../win-unpacked/resources/app-update.yml');
         }
 

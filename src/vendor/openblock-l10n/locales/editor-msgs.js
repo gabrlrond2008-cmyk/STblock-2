@@ -14,5 +14,13 @@ export default {
         ...extensionsEs,
         ...paintEs,
         ...esEditor
+    },
+    es: {
+        ...base.en,
+        ...blocksEs,
+        ...interfaceEs,
+        ...extensionsEs,
+        ...paintEs,
+        ...esEditor
     }
 };

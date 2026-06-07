@@ -6,5 +6,9 @@ export default {
     en: {
         ...base.en,
         ...blocksEs
+    },
+    es: {
+        ...base.en,
+        ...blocksEs
     }
 };

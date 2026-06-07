@@ -12,15 +12,15 @@ const saveFilters = {
         extensions: ['png']
     },
     SB: {
-        name: 'Scratch 1 Project',
+        name: 'STBlock 1 Project',
         extensions: ['sb']
     },
     SB2: {
-        name: 'Scratch 2 Project',
+        name: 'STBlock 2 Project',
         extensions: ['sb2']
     },
     SB3: {
-        name: 'Scratch 3 Project',
+        name: 'STBlock 3 Project',
         extensions: ['sb3']
     },
     OB: {
@@ -28,11 +28,11 @@ const saveFilters = {
         extensions: ['ob']
     },
     Sprite2: {
-        name: 'Scratch 2 Sprite',
+        name: 'STBlock 2 Sprite',
         extensions: ['sprite2']
     },
     Sprite3: {
-        name: 'Scratch 3 Sprite',
+        name: 'STBlock 3 Sprite',
         extensions: ['sprite3']
     },
     SVG: {

@@ -6,5 +6,9 @@ export default {
     en: {
         ...base.en,
         ...extensionsEs
+    },
+    es: {
+        ...base.en,
+        ...extensionsEs
     }
 };

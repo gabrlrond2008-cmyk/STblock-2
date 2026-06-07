@@ -8,5 +8,22 @@ body,
 
     /* Setting min height/width makes the UI scroll below those sizes */
     min-width: 1024px;
-    min-height: 640px; /* Min height to fit sprite/backdrop button */
+    min-height: 640px;
+    font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+    background-color: #1F6F5F;
+}
+
+:global(.blocklyTrash) {
+    transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+:global(.blocklyTrash.blocklyTrashHover) {
+    filter: drop-shadow(0 0 12px hsl(20, 100%, 55%));
+}
+
+:global(.blocklyTrash.blocklyTrashHover image) {
+    filter: brightness(1.6) saturate(2.5);
 }

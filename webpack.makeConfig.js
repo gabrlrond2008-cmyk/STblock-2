@@ -17,7 +17,9 @@ const postcssImport = require('postcss-import');
 
 const isProduction = (process.env.NODE_ENV === 'production');
 
-const electronVersion = childProcess.execSync(`${electronPath} --version`, {encoding: 'utf8'}).trim();
+const safeEnv = Object.assign({}, process.env);
+delete safeEnv.NODE_OPTIONS;
+const electronVersion = childProcess.execSync(`${electronPath} --version`, {encoding: 'utf8', env: safeEnv}).trim();
 console.log(`Targeting Electron ${electronVersion}`); // eslint-disable-line no-console
 
 const makeConfig = function (defaultConfig, options) {
@@ -100,10 +102,11 @@ const makeConfig = function (defaultConfig, options) {
                     }]
                 },
                 {
-                    test: /\.(svg|png|wav|gif|jpg|ttf)$/,
+                    test: /\.(svg|png|wav|gif|jpg|ttf|otf|woff2?)$/,
                     loader: 'file-loader',
                     options: {
-                        outputPath: 'static/assets/'
+                        outputPath: 'static/assets/',
+                        publicPath: 'static/assets/'
                     }
                 },
                 {

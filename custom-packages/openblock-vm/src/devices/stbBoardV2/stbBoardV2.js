@@ -24,7 +24,11 @@ const PNPID_LIST = [
 const SERIAL_CONFIG = {
     baudRate: 57600,
     dataBits: 8,
-    stopBits: 1
+    stopBits: 1,
+    // Keep USB serial control lines inactive to avoid resetting the Mega2560
+    // every time the desktop app opens the port.
+    rts: false,
+    dtr: false
 };
 
 const DIVECE_OPT = {
@@ -59,22 +63,6 @@ class OpenBlockSTBoardV2Device extends OpenBlockArduinoMega2560Device {
         return [
             {text: 'segundos', value: 'SECONDS'},
             {text: 'milisegundos', value: 'MILLISECONDS'}
-        ];
-    }
-
-    get STBV2_TRIGGER_MENU () {
-        return [
-            {text: 'Nodo A A0', value: 'NA_A0'},
-            {text: 'Nodo A A1', value: 'NA_A1'},
-            {text: 'Nodo B A0', value: 'NB_A0'},
-            {text: 'Nodo B A1', value: 'NB_A1'}
-        ];
-    }
-
-    get STBV2_TRIGGER_CONDITION_MENU () {
-        return [
-            {text: '>', value: 'GT'},
-            {text: '<', value: 'LT'}
         ];
     }
 
@@ -187,6 +175,19 @@ class OpenBlockSTBoardV2Device extends OpenBlockArduinoMega2560Device {
         ];
     }
 
+    get STBV2_PORT_MENU () {
+        return [
+            {text: 'puerto 2', value: '2'},
+            {text: 'puerto 3', value: '3'},
+            {text: 'puerto 4', value: '4'},
+            {text: 'puerto 5', value: '5'},
+            {text: 'puerto 7', value: '7'},
+            {text: 'puerto 8', value: '8'},
+            {text: 'puerto 9', value: '9'},
+            {text: 'puerto 10', value: '10'}
+        ];
+    }
+
     get STBV2_MATRIX_SHIFT_MENU () {
         return [
             {text: 'izquierda', value: 'LEFT'},
@@ -236,1331 +237,21 @@ class OpenBlockSTBoardV2Device extends OpenBlockArduinoMega2560Device {
 
     getInfo () {
         const megaCategories = super.getInfo();
+        const ctx = {BlockType, ArgumentType};
         const stbCategories = [
-            {
-                id: 'stbv2motores',
-                name: 'Motores',
-                color1: '#1f7a4b',
-                color2: '#114f32',
-                color3: '#114f32',
-                blocks: [
-                    {
-                        opcode: 'configurarMotores',
-                        blockType: BlockType.COMMAND,
-                        text: 'configurar motores tamaño de rueda [WHEEL_DIAMETER] cm rpm max [MAX_RPM] ancho entre ruedas [TRACK_WIDTH] cm',
-                        arguments: {
-                            WHEEL_DIAMETER: {type: ArgumentType.NUMBER, defaultValue: '6.5'},
-                            MAX_RPM: {type: ArgumentType.NUMBER, defaultValue: '120'},
-                            TRACK_WIDTH: {type: ArgumentType.NUMBER, defaultValue: '14'}
-                        }
-                    },
-                    {
-                        opcode: 'configurarMotorLado',
-                        blockType: BlockType.COMMAND,
-                        text: 'configurar motor [MOTOR] como [SIDE]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_SINGLE_MOTOR_MENU'},
-                            SIDE: {type: ArgumentType.STRING, menu: 'STBV2_SIDE_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'definirDireccionMotor',
-                        blockType: BlockType.COMMAND,
-                        text: 'definir direccion motor [MOTOR] [DIRECTION]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_SINGLE_MOTOR_MENU'},
-                            DIRECTION: {type: ArgumentType.STRING, menu: 'STBV2_DIRECTION_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'definirVelocidadMotor',
-                        blockType: BlockType.COMMAND,
-                        text: 'definir velocidad motor [MOTOR] al [SPEED] %',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'},
-                            SPEED: {type: ArgumentType.NUMBER, defaultValue: '100'}
-                        }
-                    },
-                    {
-                        opcode: 'avanzarMotor',
-                        blockType: BlockType.COMMAND,
-                        text: 'avanzar motor [MOTOR]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'retrocederMotor',
-                        blockType: BlockType.COMMAND,
-                        text: 'retroceder motor [MOTOR]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'detenerMotor',
-                        blockType: BlockType.COMMAND,
-                        text: 'detener motor [MOTOR]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_STOP_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'avanzarMotorPorTiempo',
-                        blockType: BlockType.COMMAND,
-                        text: 'avanzar motor [MOTOR] por [VALUE] [TIME_UNIT] a velocidad [SPEED] %',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '2'},
-                            TIME_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_TIME_UNIT_MENU'},
-                            SPEED: {type: ArgumentType.NUMBER, defaultValue: '80'}
-                        }
-                    },
-                    {
-                        opcode: 'avanzarMotorPorTiempoSinEsperar',
-                        blockType: BlockType.COMMAND,
-                        text: 'avanzar motor [MOTOR] por [VALUE] [TIME_UNIT] a velocidad [SPEED] % sin esperar',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '2'},
-                            TIME_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_TIME_UNIT_MENU'},
-                            SPEED: {type: ArgumentType.NUMBER, defaultValue: '80'}
-                        }
-                    },
-                    {
-                        opcode: 'avanzarMotorPorDistancia',
-                        blockType: BlockType.COMMAND,
-                        text: 'avanzar motor [MOTOR] por [VALUE] [DISTANCE_UNIT] a velocidad [SPEED] %',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            DISTANCE_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_DISTANCE_UNIT_MENU'},
-                            SPEED: {type: ArgumentType.NUMBER, defaultValue: '80'}
-                        }
-                    },
-                    {
-                        opcode: 'avanzarMotorPorDistanciaSinEsperar',
-                        blockType: BlockType.COMMAND,
-                        text: 'avanzar motor [MOTOR] por [VALUE] [DISTANCE_UNIT] a velocidad [SPEED] % sin esperar',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            DISTANCE_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_DISTANCE_UNIT_MENU'},
-                            SPEED: {type: ArgumentType.NUMBER, defaultValue: '80'}
-                        }
-                    },
-                    {
-                        opcode: 'avanzarMotorPorDistanciaGuardada',
-                        blockType: BlockType.COMMAND,
-                        text: 'avanzar motor [MOTOR] por [VALUE] [DISTANCE_UNIT]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            DISTANCE_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_DISTANCE_UNIT_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'girarMotor',
-                        blockType: BlockType.COMMAND,
-                        text: 'girar a la [SIDE]',
-                        arguments: {
-                            SIDE: {type: ArgumentType.STRING, menu: 'STBV2_TURN_SIDE_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'girarMotorPorValor',
-                        blockType: BlockType.COMMAND,
-                        text: 'girar a la [SIDE] por [VALUE] [TURN_UNIT] a velocidad [SPEED] %',
-                        arguments: {
-                            SIDE: {type: ArgumentType.STRING, menu: 'STBV2_TURN_SIDE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '90'},
-                            TURN_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_TURN_UNIT_MENU'},
-                            SPEED: {type: ArgumentType.NUMBER, defaultValue: '80'}
-                        }
-                    },
-                    {
-                        opcode: 'girarMotorPorValorSinEsperar',
-                        blockType: BlockType.COMMAND,
-                        text: 'girar a la [SIDE] por [VALUE] [TURN_UNIT] a velocidad [SPEED] % sin esperar',
-                        arguments: {
-                            SIDE: {type: ArgumentType.STRING, menu: 'STBV2_TURN_SIDE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '90'},
-                            TURN_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_TURN_UNIT_MENU'},
-                            SPEED: {type: ArgumentType.NUMBER, defaultValue: '80'}
-                        }
-                    },
-                    {
-                        opcode: 'avanzarHastaQue',
-                        blockType: BlockType.LOOP,
-                        branchCount: 1,
-                        text: 'avanzar motor [MOTOR] hasta que [CONDITION]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'},
-                            CONDITION: {type: ArgumentType.BOOLEAN}
-                        }
-                    },
-                    {
-                        opcode: 'retrocederHastaQue',
-                        blockType: BlockType.LOOP,
-                        branchCount: 1,
-                        text: 'retroceder motor [MOTOR] hasta que [CONDITION]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'},
-                            CONDITION: {type: ArgumentType.BOOLEAN}
-                        }
-                    },
-                    {
-                        opcode: 'girarHastaQue',
-                        blockType: BlockType.LOOP,
-                        branchCount: 1,
-                        text: 'girar a la [SIDE] hasta que [CONDITION]',
-                        arguments: {
-                            SIDE: {type: ArgumentType.STRING, menu: 'STBV2_TURN_SIDE_MENU'},
-                            CONDITION: {type: ArgumentType.BOOLEAN}
-                        }
-                    },
-                    {
-                        opcode: 'detenerSi',
-                        blockType: BlockType.CONDITIONAL,
-                        text: 'detener motor [MOTOR] si [CONDITION]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_STOP_MENU'},
-                            CONDITION: {type: ArgumentType.BOOLEAN}
-                        }
-                    },
-                    {
-                        opcode: 'velocidadActualMotor',
-                        blockType: BlockType.REPORTER,
-                        text: 'velocidad actual de motor [MOTOR]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'motoresConfigurados',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'motores configurados?'
-                    },
-                    {
-                        opcode: 'velocidadGuardadaMotor',
-                        blockType: BlockType.REPORTER,
-                        text: 'velocidad guardada de motor [MOTOR]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'motorEnMovimiento',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'motor [MOTOR] esta en movimiento?',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'encoderMotor',
-                        blockType: BlockType.REPORTER,
-                        text: 'encoder de motor [MOTOR]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'distanciaRecorridaMotor',
-                        blockType: BlockType.REPORTER,
-                        text: 'distancia recorrida motor [MOTOR]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'reiniciarDistanciaMotor',
-                        blockType: BlockType.COMMAND,
-                        text: 'reiniciar distancia de motor [MOTOR]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_STOP_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'configurarTrigger',
-                        blockType: BlockType.COMMAND,
-                        text: 'configurar trigger [TRIGGER] cuando sea [CONDITION] [THRESHOLD] detener [TARGET_MOTORS]',
-                        arguments: {
-                            TRIGGER: {type: ArgumentType.STRING, menu: 'STBV2_TRIGGER_MENU'},
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_TRIGGER_CONDITION_MENU'},
-                            THRESHOLD: {type: ArgumentType.NUMBER, defaultValue: '500'},
-                            TARGET_MOTORS: {type: ArgumentType.STRING, menu: 'STBV2_STOP_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'desactivarTrigger',
-                        blockType: BlockType.COMMAND,
-                        text: 'desactivar trigger [TRIGGER]',
-                        arguments: {
-                            TRIGGER: {type: ArgumentType.STRING, menu: 'STBV2_TRIGGER_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'desactivarTodosLosTriggers',
-                        blockType: BlockType.COMMAND,
-                        text: 'desactivar todos los triggers'
-                    },
-                    {
-                        opcode: 'motivoParadaMotor',
-                        blockType: BlockType.REPORTER,
-                        text: 'motivo de parada de motor [MOTOR]',
-                        arguments: {
-                            MOTOR: {type: ArgumentType.STRING, menu: 'STBV2_MOTOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'codigoErrorNodo',
-                        blockType: BlockType.REPORTER,
-                        text: 'codigo de error [NODE]',
-                        arguments: {
-                            NODE: {type: ArgumentType.STRING, menu: 'STBV2_NODE_MENU'}
-                        }
-                    }
-                ],
-                menus: {
-                    STBV2_DISTANCE_UNIT_MENU: this.STBV2_DISTANCE_UNIT_MENU,
-                    STBV2_TURN_UNIT_MENU: this.STBV2_TURN_UNIT_MENU,
-                    STBV2_TIME_UNIT_MENU: this.STBV2_TIME_UNIT_MENU,
-                    STBV2_TRIGGER_MENU: this.STBV2_TRIGGER_MENU,
-                    STBV2_TRIGGER_CONDITION_MENU: this.STBV2_TRIGGER_CONDITION_MENU,
-                    STBV2_NODE_MENU: this.STBV2_NODE_MENU,
-                    STBV2_SINGLE_MOTOR_MENU: this.STBV2_SINGLE_MOTOR_MENU,
-                    STBV2_MOTOR_MENU: this.STBV2_MOTOR_MENU,
-                    STBV2_STOP_MENU: this.STBV2_STOP_MENU,
-                    STBV2_SIDE_MENU: this.STBV2_SIDE_MENU,
-                    STBV2_DIRECTION_MENU: this.STBV2_DIRECTION_MENU,
-                    STBV2_TURN_SIDE_MENU: this.STBV2_TURN_SIDE_MENU
-                }
-            },
-            {
-                id: 'stbv2gyro',
-                name: 'Giroscopio',
-                color1: '#0b6b78',
-                color2: '#08545e',
-                color3: '#08545e',
-                blocks: [
-                    {
-                        opcode: 'configurarGiroscopio',
-                        blockType: BlockType.COMMAND,
-                        text: 'configurar giroscopio eje de giro [AXIS] direccion [DIRECTION]',
-                        arguments: {
-                            AXIS: {type: ArgumentType.STRING, menu: 'STBV2_GYRO_AXIS_MENU'},
-                            DIRECTION: {type: ArgumentType.STRING, menu: 'STBV2_DIRECTION_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'calibrarGiroscopio',
-                        blockType: BlockType.COMMAND,
-                        text: 'calibrar giroscopio'
-                    },
-                    {
-                        opcode: 'calibrarPosturaGiroscopio',
-                        blockType: BlockType.COMMAND,
-                        text: 'calibrar postura actual de la tarjeta'
-                    },
-                    {
-                        opcode: 'reiniciarAnguloGiroscopio',
-                        blockType: BlockType.COMMAND,
-                        text: 'reiniciar angulo giroscopio'
-                    },
-                    {
-                        opcode: 'leerGiroscopio',
-                        blockType: BlockType.COMMAND,
-                        text: 'leer giroscopio'
-                    },
-                    {
-                        opcode: 'girarConGiroscopio',
-                        blockType: BlockType.COMMAND,
-                        text: 'girar con giroscopio a la [SIDE] por [VALUE] grados a velocidad [SPEED] %',
-                        arguments: {
-                            SIDE: {type: ArgumentType.STRING, menu: 'STBV2_TURN_SIDE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '90'},
-                            SPEED: {type: ArgumentType.NUMBER, defaultValue: '80'}
-                        }
-                    },
-                    {
-                        opcode: 'giroscopioListo',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'giroscopio listo?'
-                    },
-                    {
-                        opcode: 'tarjetaAgitada',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'tarjeta agitada?'
-                    },
-                    {
-                        opcode: 'tarjetaInclinada',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'tarjeta inclinada?'
-                    },
-                    {
-                        opcode: 'tarjetaInclinadaMasDe',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'tarjeta inclinada mas de [VALUE] grados?',
-                        arguments: {
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '20'}
-                        }
-                    },
-                    {
-                        opcode: 'esperarHastaTarjetaAgitada',
-                        blockType: BlockType.COMMAND,
-                        text: 'esperar hasta que la tarjeta se agite'
-                    },
-                    {
-                        opcode: 'esperarHastaTarjetaInclinada',
-                        blockType: BlockType.COMMAND,
-                        text: 'esperar hasta que la tarjeta se incline mas de [VALUE] grados',
-                        arguments: {
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '20'}
-                        }
-                    },
-                    {
-                        opcode: 'anguloGiroscopio',
-                        blockType: BlockType.REPORTER,
-                        text: 'angulo giroscopio'
-                    },
-                    {
-                        opcode: 'anguloInclinacionTarjeta',
-                        blockType: BlockType.REPORTER,
-                        text: 'angulo de inclinacion de la tarjeta'
-                    },
-                    {
-                        opcode: 'aceleracionGiroscopio',
-                        blockType: BlockType.REPORTER,
-                        text: 'aceleracion [AXIS] giroscopio',
-                        arguments: {
-                            AXIS: {type: ArgumentType.STRING, menu: 'STBV2_GYRO_AXIS_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'velocidadAngularGiroscopio',
-                        blockType: BlockType.REPORTER,
-                        text: 'velocidad angular [AXIS] giroscopio',
-                        arguments: {
-                            AXIS: {type: ArgumentType.STRING, menu: 'STBV2_GYRO_AXIS_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'mientrasVelocidadAngularGiroscopio',
-                        blockType: BlockType.LOOP,
-                        branchCount: 1,
-                        text: 'mientras velocidad angular [AXIS] giroscopio sea [CONDITION] [VALUE]',
-                        arguments: {
-                            AXIS: {type: ArgumentType.STRING, menu: 'STBV2_GYRO_AXIS_MENU'},
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '0'}
-                        }
-                    },
-                    {
-                        opcode: 'mientrasAceleracionGiroscopio',
-                        blockType: BlockType.LOOP,
-                        branchCount: 1,
-                        text: 'mientras aceleracion [AXIS] giroscopio sea [CONDITION] [VALUE]',
-                        arguments: {
-                            AXIS: {type: ArgumentType.STRING, menu: 'STBV2_GYRO_AXIS_MENU'},
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '0'}
-                        }
-                    },
-                    {
-                        opcode: 'mientrasAnguloGiroscopio',
-                        blockType: BlockType.LOOP,
-                        branchCount: 1,
-                        text: 'mientras angulo giroscopio sea [CONDITION] [VALUE]',
-                        arguments: {
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '90'}
-                        }
-                    },
-                    {
-                        opcode: 'velocidadAngularGiroscopioCumple',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'velocidad angular [AXIS] giroscopio es [CONDITION] [VALUE]',
-                        arguments: {
-                            AXIS: {type: ArgumentType.STRING, menu: 'STBV2_GYRO_AXIS_MENU'},
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '0'}
-                        }
-                    },
-                    {
-                        opcode: 'aceleracionGiroscopioCumple',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'aceleracion [AXIS] giroscopio es [CONDITION] [VALUE]',
-                        arguments: {
-                            AXIS: {type: ArgumentType.STRING, menu: 'STBV2_GYRO_AXIS_MENU'},
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '0'}
-                        }
-                    },
-                    {
-                        opcode: 'anguloGiroscopioCumple',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'angulo giroscopio es [CONDITION] [VALUE]',
-                        arguments: {
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '90'}
-                        }
-                    }
-                ],
-                menus: {
-                    STBV2_GYRO_AXIS_MENU: this.STBV2_GYRO_AXIS_MENU,
-                    STBV2_COMPARE_MENU: this.STBV2_COMPARE_MENU,
-                    STBV2_DIRECTION_MENU: this.STBV2_DIRECTION_MENU,
-                    STBV2_TURN_SIDE_MENU: this.STBV2_TURN_SIDE_MENU
-                }
-            },
-            {
-                id: 'stbv2buttons',
-                name: 'Botones',
-                color1: '#b85c00',
-                color2: '#934700',
-                color3: '#934700',
-                blocks: [
-                    {
-                        opcode: 'leerBoton',
-                        blockType: BlockType.REPORTER,
-                        text: 'leer boton [BUTTON]',
-                        arguments: {
-                            BUTTON: {type: ArgumentType.STRING, menu: 'STBV2_BUTTON_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'botonPresionado',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'boton [BUTTON] presionado?',
-                        arguments: {
-                            BUTTON: {type: ArgumentType.STRING, menu: 'STBV2_BUTTON_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'esperarHastaBotonPresionado',
-                        blockType: BlockType.COMMAND,
-                        text: 'esperar hasta que boton [BUTTON] sea presionado',
-                        arguments: {
-                            BUTTON: {type: ArgumentType.STRING, menu: 'STBV2_BUTTON_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'mientrasBotonPresionado',
-                        blockType: BlockType.LOOP,
-                        branchCount: 1,
-                        text: 'mientras boton [BUTTON] este presionado',
-                        arguments: {
-                            BUTTON: {type: ArgumentType.STRING, menu: 'STBV2_BUTTON_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'contadorBoton',
-                        blockType: BlockType.REPORTER,
-                        text: 'contador de boton [BUTTON]',
-                        arguments: {
-                            BUTTON: {type: ArgumentType.STRING, menu: 'STBV2_BUTTON_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'reiniciarContadorBoton',
-                        blockType: BlockType.COMMAND,
-                        text: 'reiniciar contador de boton [BUTTON]',
-                        arguments: {
-                            BUTTON: {type: ArgumentType.STRING, menu: 'STBV2_BUTTON_MENU'}
-                        }
-                    }
-                ],
-                menus: {
-                    STBV2_BUTTON_MENU: this.STBV2_BUTTON_MENU
-                }
-            },
-            {
-                id: 'stbv2infrared',
-                name: 'Infrarrojo',
-                color1: '#8b2f6b',
-                color2: '#6a214f',
-                color3: '#6a214f',
-                blocks: [
-                    {
-                        opcode: 'leerReceptorInfrarrojo',
-                        blockType: BlockType.REPORTER,
-                        text: 'leer receptor infrarrojo'
-                    },
-                    {
-                        opcode: 'senalInfrarrojaDetectada',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'senal infrarroja detectada?'
-                    },
-                    {
-                        opcode: 'esperarHastaSenalInfrarroja',
-                        blockType: BlockType.COMMAND,
-                        text: 'esperar hasta que se detecte senal infrarroja'
-                    },
-                    {
-                        opcode: 'mientrasSenalInfrarroja',
-                        blockType: BlockType.LOOP,
-                        branchCount: 1,
-                        text: 'mientras se detecte senal infrarroja'
-                    },
-                    {
-                        opcode: 'contadorSenalInfrarroja',
-                        blockType: BlockType.REPORTER,
-                        text: 'contador de senales infrarrojas'
-                    },
-                    {
-                        opcode: 'pulsosInfrarrojosEnTiempo',
-                        blockType: BlockType.REPORTER,
-                        text: 'pulsos infrarrojos detectados en [TIME] [TIME_UNIT]',
-                        arguments: {
-                            TIME: {type: ArgumentType.NUMBER, defaultValue: '1'},
-                            TIME_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_TIME_UNIT_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'reiniciarContadorSenalInfrarroja',
-                        blockType: BlockType.COMMAND,
-                        text: 'reiniciar contador de senales infrarrojas'
-                    },
-                    {
-                        opcode: 'encenderEmisorInfrarrojo',
-                        blockType: BlockType.COMMAND,
-                        text: 'encender emisor infrarrojo'
-                    },
-                    {
-                        opcode: 'apagarEmisorInfrarrojo',
-                        blockType: BlockType.COMMAND,
-                        text: 'apagar emisor infrarrojo'
-                    },
-                    {
-                        opcode: 'ponerEmisorInfrarrojo',
-                        blockType: BlockType.COMMAND,
-                        text: 'poner emisor infrarrojo en [STATE]',
-                        arguments: {
-                            STATE: {type: ArgumentType.STRING, menu: 'STBV2_ON_OFF_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'emitirInfrarrojoPorTiempo',
-                        blockType: BlockType.COMMAND,
-                        text: 'emitir infrarrojo por [TIME] [TIME_UNIT]',
-                        arguments: {
-                            TIME: {type: ArgumentType.NUMBER, defaultValue: '500'},
-                            TIME_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_TIME_UNIT_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'emitirPulsosInfrarrojos',
-                        blockType: BlockType.COMMAND,
-                        text: 'emitir [COUNT] pulsos infrarrojos en [TIME] [TIME_UNIT]',
-                        arguments: {
-                            COUNT: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            TIME: {type: ArgumentType.NUMBER, defaultValue: '1'},
-                            TIME_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_TIME_UNIT_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'emisorInfrarrojoActivo',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'emisor infrarrojo activo?'
-                    }
-                ],
-                menus: {
-                    STBV2_TIME_UNIT_MENU: this.STBV2_TIME_UNIT_MENU,
-                    STBV2_ON_OFF_MENU: this.STBV2_ON_OFF_MENU
-                }
-            },
-            {
-                id: 'stbv2buzzer',
-                name: 'Buzzer',
-                color1: '#c53b2a',
-                color2: '#992c20',
-                color3: '#992c20',
-                blocks: [
-                    {
-                        opcode: 'encenderBuzzer',
-                        blockType: BlockType.COMMAND,
-                        text: 'encender buzzer'
-                    },
-                    {
-                        opcode: 'apagarBuzzer',
-                        blockType: BlockType.COMMAND,
-                        text: 'apagar buzzer'
-                    },
-                    {
-                        opcode: 'tocarTonoBuzzer',
-                        blockType: BlockType.COMMAND,
-                        text: 'tocar tono [FREQ] hz por [TIME] [TIME_UNIT]',
-                        arguments: {
-                            FREQ: {type: ArgumentType.NUMBER, defaultValue: '440'},
-                            TIME: {type: ArgumentType.NUMBER, defaultValue: '500'},
-                            TIME_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_TIME_UNIT_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'tocarNotaBuzzer',
-                        blockType: BlockType.COMMAND,
-                        text: 'tocar nota [NOTE] por [TIME] [TIME_UNIT]',
-                        arguments: {
-                            NOTE: {type: ArgumentType.STRING, menu: 'STBV2_NOTE_MENU'},
-                            TIME: {type: ArgumentType.NUMBER, defaultValue: '500'},
-                            TIME_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_TIME_UNIT_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'tocarTonoContinuoBuzzer',
-                        blockType: BlockType.COMMAND,
-                        text: 'tocar tono continuo [FREQ] hz',
-                        arguments: {
-                            FREQ: {type: ArgumentType.NUMBER, defaultValue: '440'}
-                        }
-                    },
-                    {
-                        opcode: 'tocarNotaContinuaBuzzer',
-                        blockType: BlockType.COMMAND,
-                        text: 'tocar nota continua [NOTE]',
-                        arguments: {
-                            NOTE: {type: ArgumentType.STRING, menu: 'STBV2_NOTE_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'silencioBuzzer',
-                        blockType: BlockType.COMMAND,
-                        text: 'silencio por [TIME] [TIME_UNIT]',
-                        arguments: {
-                            TIME: {type: ArgumentType.NUMBER, defaultValue: '250'},
-                            TIME_UNIT: {type: ArgumentType.STRING, menu: 'STBV2_TIME_UNIT_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'buzzerActivo',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'buzzer activo?'
-                    },
-                    {
-                        opcode: 'frecuenciaBuzzer',
-                        blockType: BlockType.REPORTER,
-                        text: 'frecuencia del buzzer'
-                    }
-                ],
-                menus: {
-                    STBV2_TIME_UNIT_MENU: this.STBV2_TIME_UNIT_MENU,
-                    STBV2_NOTE_MENU: this.STBV2_NOTE_MENU
-                }
-            },
-            {
-                id: 'stbv2light',
-                name: 'Luz',
-                color1: '#d09a16',
-                color2: '#a67810',
-                color3: '#a67810',
-                blocks: [
-                    {
-                        opcode: 'leerLuzRaw',
-                        blockType: BlockType.REPORTER,
-                        text: 'leer sensor de luz'
-                    },
-                    {
-                        opcode: 'porcentajeLuz',
-                        blockType: BlockType.REPORTER,
-                        text: 'porcentaje de luz'
-                    },
-                    {
-                        opcode: 'hayMuchaLuz',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'hay mucha luz?'
-                    },
-                    {
-                        opcode: 'hayPocaLuz',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'hay poca luz?'
-                    },
-                    {
-                        opcode: 'luzCumple',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'porcentaje de luz es [CONDITION] [VALUE]',
-                        arguments: {
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '50'}
-                        }
-                    },
-                    {
-                        opcode: 'esperarHastaLuz',
-                        blockType: BlockType.COMMAND,
-                        text: 'esperar hasta que porcentaje de luz sea [CONDITION] [VALUE]',
-                        arguments: {
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '50'}
-                        }
-                    },
-                    {
-                        opcode: 'mientrasLuz',
-                        blockType: BlockType.LOOP,
-                        branchCount: 1,
-                        text: 'mientras porcentaje de luz sea [CONDITION] [VALUE]',
-                        arguments: {
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '50'}
-                        }
-                    }
-                ],
-                menus: {
-                    STBV2_COMPARE_MENU: this.STBV2_COMPARE_MENU
-                }
-            },
-            {
-                id: 'stbv2temperature',
-                name: 'Temperatura',
-                color1: '#c04a1a',
-                color2: '#953814',
-                color3: '#953814',
-                blocks: [
-                    {
-                        opcode: 'leerTemperaturaRaw',
-                        blockType: BlockType.REPORTER,
-                        text: 'leer sensor de temperatura'
-                    },
-                    {
-                        opcode: 'temperaturaCelsius',
-                        blockType: BlockType.REPORTER,
-                        text: 'temperatura en celsius'
-                    },
-                    {
-                        opcode: 'temperaturaKelvin',
-                        blockType: BlockType.REPORTER,
-                        text: 'temperatura en kelvin'
-                    },
-                    {
-                        opcode: 'haceCalor',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'hace calor?'
-                    },
-                    {
-                        opcode: 'haceFrio',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'hace frio?'
-                    },
-                    {
-                        opcode: 'temperaturaCumple',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'temperatura en celsius es [CONDITION] [VALUE]',
-                        arguments: {
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '25'}
-                        }
-                    },
-                    {
-                        opcode: 'esperarHastaTemperatura',
-                        blockType: BlockType.COMMAND,
-                        text: 'esperar hasta que temperatura en celsius sea [CONDITION] [VALUE]',
-                        arguments: {
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '25'}
-                        }
-                    },
-                    {
-                        opcode: 'mientrasTemperatura',
-                        blockType: BlockType.LOOP,
-                        branchCount: 1,
-                        text: 'mientras temperatura en celsius sea [CONDITION] [VALUE]',
-                        arguments: {
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '25'}
-                        }
-                    }
-                ],
-                menus: {
-                    STBV2_COMPARE_MENU: this.STBV2_COMPARE_MENU
-                }
-            },
-            {
-                id: 'stbv2microphone',
-                name: 'Microfono',
-                color1: '#5b5fc7',
-                color2: '#44489a',
-                color3: '#44489a',
-                blocks: [
-                    {
-                        opcode: 'calibrarMicrofono',
-                        blockType: BlockType.COMMAND,
-                        text: 'calibrar microfono'
-                    },
-                    {
-                        opcode: 'leerMicrofonoRaw',
-                        blockType: BlockType.REPORTER,
-                        text: 'leer microfono'
-                    },
-                    {
-                        opcode: 'nivelSonido',
-                        blockType: BlockType.REPORTER,
-                        text: 'nivel de sonido'
-                    },
-                    {
-                        opcode: 'microfonoCalibrado',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'microfono calibrado?'
-                    },
-                    {
-                        opcode: 'haySonidoFuerte',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'hay sonido fuerte?'
-                    },
-                    {
-                        opcode: 'hayPocoSonido',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'hay poco sonido?'
-                    },
-                    {
-                        opcode: 'sonidoCumple',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'nivel de sonido es [CONDITION] [VALUE]',
-                        arguments: {
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '50'}
-                        }
-                    },
-                    {
-                        opcode: 'esperarHastaSonido',
-                        blockType: BlockType.COMMAND,
-                        text: 'esperar hasta que nivel de sonido sea [CONDITION] [VALUE]',
-                        arguments: {
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '50'}
-                        }
-                    },
-                    {
-                        opcode: 'mientrasSonido',
-                        blockType: BlockType.LOOP,
-                        branchCount: 1,
-                        text: 'mientras nivel de sonido sea [CONDITION] [VALUE]',
-                        arguments: {
-                            CONDITION: {type: ArgumentType.STRING, menu: 'STBV2_COMPARE_MENU'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '50'}
-                        }
-                    }
-                ],
-                menus: {
-                    STBV2_COMPARE_MENU: this.STBV2_COMPARE_MENU
-                }
-            },
-            {
-                id: 'stbv2bluetooth',
-                name: 'Bluetooth',
-                color1: '#1c6fd6',
-                color2: '#1557a8',
-                color3: '#1557a8',
-                blocks: [
-                    {
-                        opcode: 'iniciarBluetooth',
-                        blockType: BlockType.COMMAND,
-                        text: 'iniciar bluetooth a [BAUD] baudios',
-                        arguments: {
-                            BAUD: {type: ArgumentType.NUMBER, defaultValue: '9600'}
-                        }
-                    },
-                    {
-                        opcode: 'cerrarBluetooth',
-                        blockType: BlockType.COMMAND,
-                        text: 'cerrar bluetooth'
-                    },
-                    {
-                        opcode: 'bluetoothIniciado',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'bluetooth iniciado?'
-                    },
-                    {
-                        opcode: 'hayDatosBluetooth',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'hay datos bluetooth?'
-                    },
-                    {
-                        opcode: 'bytesBluetoothDisponibles',
-                        blockType: BlockType.REPORTER,
-                        text: 'bytes bluetooth disponibles'
-                    },
-                    {
-                        opcode: 'enviarTextoBluetooth',
-                        blockType: BlockType.COMMAND,
-                        text: 'enviar texto bluetooth [TEXT]',
-                        arguments: {
-                            TEXT: {type: ArgumentType.STRING, defaultValue: 'hola'}
-                        }
-                    },
-                    {
-                        opcode: 'enviarLineaBluetooth',
-                        blockType: BlockType.COMMAND,
-                        text: 'enviar linea bluetooth [TEXT]',
-                        arguments: {
-                            TEXT: {type: ArgumentType.STRING, defaultValue: 'hola'}
-                        }
-                    },
-                    {
-                        opcode: 'enviarNumeroBluetooth',
-                        blockType: BlockType.COMMAND,
-                        text: 'enviar numero bluetooth [VALUE]',
-                        arguments: {
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '123'}
-                        }
-                    },
-                    {
-                        opcode: 'enviarByteBluetooth',
-                        blockType: BlockType.COMMAND,
-                        text: 'enviar byte bluetooth [VALUE]',
-                        arguments: {
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '65'}
-                        }
-                    },
-                    {
-                        opcode: 'leerByteBluetooth',
-                        blockType: BlockType.REPORTER,
-                        text: 'leer byte bluetooth'
-                    },
-                    {
-                        opcode: 'leerTextoBluetooth',
-                        blockType: BlockType.REPORTER,
-                        text: 'leer texto bluetooth'
-                    },
-                    {
-                        opcode: 'leerLineaBluetooth',
-                        blockType: BlockType.REPORTER,
-                        text: 'leer linea bluetooth'
-                    },
-                    {
-                        opcode: 'limpiarBufferBluetooth',
-                        blockType: BlockType.COMMAND,
-                        text: 'limpiar buffer bluetooth'
-                    },
-                    {
-                        opcode: 'esperarHastaDatoBluetooth',
-                        blockType: BlockType.COMMAND,
-                        text: 'esperar hasta recibir dato bluetooth'
-                    },
-                    {
-                        opcode: 'mientrasHayaDatosBluetooth',
-                        blockType: BlockType.LOOP,
-                        branchCount: 1,
-                        text: 'mientras haya datos bluetooth'
-                    }
-                ]
-            },
-            {
-                id: 'stbv2matrix',
-                name: 'Matriz LED',
-                color1: '#2f8f4e',
-                color2: '#236c3a',
-                color3: '#236c3a',
-                blocks: [
-                    {
-                        opcode: 'iniciarMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'iniciar matriz led'
-                    },
-                    {
-                        opcode: 'encenderMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'encender matriz led'
-                    },
-                    {
-                        opcode: 'apagarMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'apagar matriz led'
-                    },
-                    {
-                        opcode: 'brilloMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'brillo matriz led [VALUE]',
-                        arguments: {
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '8'}
-                        }
-                    },
-                    {
-                        opcode: 'limpiarMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'limpiar matriz led'
-                    },
-                    {
-                        opcode: 'llenarMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'poner toda la matriz led en [STATE]',
-                        arguments: {
-                            STATE: {type: ArgumentType.STRING, menu: 'STBV2_ON_OFF_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'ponerPixelMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'poner pixel x [X] y [Y] en [STATE]',
-                        arguments: {
-                            X: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            Y: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            STATE: {type: ArgumentType.STRING, menu: 'STBV2_ON_OFF_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'alternarPixelMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'alternar pixel x [X] y [Y]',
-                        arguments: {
-                            X: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            Y: {type: ArgumentType.NUMBER, defaultValue: '0'}
-                        }
-                    },
-                    {
-                        opcode: 'pixelMatrizLedEncendido',
-                        blockType: BlockType.BOOLEAN,
-                        text: 'pixel x [X] y [Y] encendido?',
-                        arguments: {
-                            X: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            Y: {type: ArgumentType.NUMBER, defaultValue: '0'}
-                        }
-                    },
-                    {
-                        opcode: 'dibujarFilaMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'dibujar fila [ROW] valor [VALUE]',
-                        arguments: {
-                            ROW: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '255'}
-                        }
-                    },
-                    {
-                        opcode: 'dibujarColumnaMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'dibujar columna [COL] valor [VALUE]',
-                        arguments: {
-                            COL: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '255'}
-                        }
-                    },
-                    {
-                        opcode: 'mostrarPatronMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'mostrar patron filas [R0] [R1] [R2] [R3] [R4] [R5] [R6] [R7]',
-                        arguments: {
-                            R0: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            R1: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            R2: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            R3: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            R4: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            R5: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            R6: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            R7: {type: ArgumentType.NUMBER, defaultValue: '0'}
-                        }
-                    },
-                    {
-                        opcode: 'desplazarMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'desplazar matriz led hacia [DIR]',
-                        arguments: {
-                            DIR: {type: ArgumentType.STRING, menu: 'STBV2_MATRIX_SHIFT_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'mostrarCaracterMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'mostrar caracter [TEXT] en matriz led',
-                        arguments: {
-                            TEXT: {type: ArgumentType.STRING, defaultValue: 'A'}
-                        }
-                    },
-                    {
-                        opcode: 'mostrarLetraMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'mostrar letra [TEXT] en matriz led',
-                        arguments: {
-                            TEXT: {type: ArgumentType.STRING, defaultValue: 'A'}
-                        }
-                    },
-                    {
-                        opcode: 'mostrarNumeroMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'mostrar numero [VALUE] en matriz led',
-                        arguments: {
-                            VALUE: {type: ArgumentType.NUMBER, defaultValue: '0'}
-                        }
-                    },
-                    {
-                        opcode: 'mostrarTextoMatrizLed',
-                        blockType: BlockType.COMMAND,
-                        text: 'mostrar texto [TEXT] letra a letra cada [TIME] ms',
-                        arguments: {
-                            TEXT: {type: ArgumentType.STRING, defaultValue: 'HOLA'},
-                            TIME: {type: ArgumentType.NUMBER, defaultValue: '300'}
-                        }
-                    }
-                ],
-                menus: {
-                    STBV2_ON_OFF_MENU: this.STBV2_ON_OFF_MENU,
-                    STBV2_MATRIX_SHIFT_MENU: this.STBV2_MATRIX_SHIFT_MENU
-                }
-            },
-            {
-                id: 'stbv2oled',
-                name: 'OLED',
-                color1: '#3a6ea5',
-                color2: '#274d73',
-                color3: '#274d73',
-                blocks: [
-                    {
-                        opcode: 'iniciarPantallaOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'iniciar pantalla oled direccion [ADDR]',
-                        arguments: {
-                            ADDR: {type: ArgumentType.STRING, menu: 'STBV2_OLED_ADDR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'limpiarPantallaOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'limpiar pantalla oled'
-                    },
-                    {
-                        opcode: 'actualizarPantallaOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'actualizar pantalla oled'
-                    },
-                    {
-                        opcode: 'establecerCursorOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'poner cursor oled x [X] y [Y]',
-                        arguments: {
-                            X: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            Y: {type: ArgumentType.NUMBER, defaultValue: '0'}
-                        }
-                    },
-                    {
-                        opcode: 'configurarTextoOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'texto oled tamano [SIZE] color [COLOR] fondo [BGCOLOR]',
-                        arguments: {
-                            SIZE: {type: ArgumentType.NUMBER, defaultValue: '1'},
-                            COLOR: {type: ArgumentType.STRING, menu: 'STBV2_OLED_TEXT_COLOR_MENU'},
-                            BGCOLOR: {type: ArgumentType.STRING, menu: 'STBV2_OLED_TEXT_COLOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'imprimirOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'imprimir en oled [DATA] [EOL]',
-                        arguments: {
-                            DATA: {type: ArgumentType.STRING, defaultValue: 'Hola'},
-                            EOL: {type: ArgumentType.STRING, menu: 'STBV2_OLED_EOL_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'mostrarTextoOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'mostrar en oled [DATA] x [X] y [Y]',
-                        arguments: {
-                            DATA: {type: ArgumentType.STRING, defaultValue: 'Hola'},
-                            X: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            Y: {type: ArgumentType.NUMBER, defaultValue: '0'}
-                        }
-                    },
-                    {
-                        opcode: 'dibujarPixelOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'dibujar pixel oled x [X] y [Y] color [COLOR]',
-                        arguments: {
-                            X: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            Y: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            COLOR: {type: ArgumentType.STRING, menu: 'STBV2_OLED_COLOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'dibujarLineaOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'dibujar linea oled x1 [X0] y1 [Y0] x2 [X1] y2 [Y1] color [COLOR]',
-                        arguments: {
-                            X0: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            Y0: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            X1: {type: ArgumentType.NUMBER, defaultValue: '127'},
-                            Y1: {type: ArgumentType.NUMBER, defaultValue: '63'},
-                            COLOR: {type: ArgumentType.STRING, menu: 'STBV2_OLED_COLOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'dibujarRectanguloOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'dibujar rectangulo oled x [X] y [Y] ancho [W] alto [H] color [COLOR]',
-                        arguments: {
-                            X: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            Y: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            W: {type: ArgumentType.NUMBER, defaultValue: '20'},
-                            H: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            COLOR: {type: ArgumentType.STRING, menu: 'STBV2_OLED_COLOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'rellenarRectanguloOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'rellenar rectangulo oled x [X] y [Y] ancho [W] alto [H] color [COLOR]',
-                        arguments: {
-                            X: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            Y: {type: ArgumentType.NUMBER, defaultValue: '0'},
-                            W: {type: ArgumentType.NUMBER, defaultValue: '20'},
-                            H: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            COLOR: {type: ArgumentType.STRING, menu: 'STBV2_OLED_COLOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'dibujarCirculoOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'dibujar circulo oled x [X] y [Y] radio [R] color [COLOR]',
-                        arguments: {
-                            X: {type: ArgumentType.NUMBER, defaultValue: '64'},
-                            Y: {type: ArgumentType.NUMBER, defaultValue: '32'},
-                            R: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            COLOR: {type: ArgumentType.STRING, menu: 'STBV2_OLED_COLOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'rellenarCirculoOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'rellenar circulo oled x [X] y [Y] radio [R] color [COLOR]',
-                        arguments: {
-                            X: {type: ArgumentType.NUMBER, defaultValue: '64'},
-                            Y: {type: ArgumentType.NUMBER, defaultValue: '32'},
-                            R: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            COLOR: {type: ArgumentType.STRING, menu: 'STBV2_OLED_COLOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'dibujarTrianguloOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'dibujar triangulo oled [X0] [Y0] [X1] [Y1] [X2] [Y2] color [COLOR]',
-                        arguments: {
-                            X0: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            Y0: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            X1: {type: ArgumentType.NUMBER, defaultValue: '30'},
-                            Y1: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            X2: {type: ArgumentType.NUMBER, defaultValue: '20'},
-                            Y2: {type: ArgumentType.NUMBER, defaultValue: '30'},
-                            COLOR: {type: ArgumentType.STRING, menu: 'STBV2_OLED_COLOR_MENU'}
-                        }
-                    },
-                    {
-                        opcode: 'rellenarTrianguloOled',
-                        blockType: BlockType.COMMAND,
-                        text: 'rellenar triangulo oled [X0] [Y0] [X1] [Y1] [X2] [Y2] color [COLOR]',
-                        arguments: {
-                            X0: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            Y0: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            X1: {type: ArgumentType.NUMBER, defaultValue: '30'},
-                            Y1: {type: ArgumentType.NUMBER, defaultValue: '10'},
-                            X2: {type: ArgumentType.NUMBER, defaultValue: '20'},
-                            Y2: {type: ArgumentType.NUMBER, defaultValue: '30'},
-                            COLOR: {type: ArgumentType.STRING, menu: 'STBV2_OLED_COLOR_MENU'}
-                        }
-                    }
-                ],
-                menus: {
-                    STBV2_OLED_ADDR_MENU: this.STBV2_OLED_ADDR_MENU,
-                    STBV2_OLED_COLOR_MENU: this.STBV2_OLED_COLOR_MENU,
-                    STBV2_OLED_TEXT_COLOR_MENU: this.STBV2_OLED_TEXT_COLOR_MENU,
-                    STBV2_OLED_EOL_MENU: this.STBV2_OLED_EOL_MENU
-                }
-            }
+            require('./categories/01-stbv2inicio')(this, ctx),
+            require('./categories/02-stbv2motores')(this, ctx),
+            require('./categories/03-stbv2gyro')(this, ctx),
+            require('./categories/04-stbv2puertos')(this, ctx),
+            require('./categories/05-stbv2buttons')(this, ctx),
+            require('./categories/06-stbv2infrared')(this, ctx),
+            require('./categories/07-stbv2buzzer')(this, ctx),
+            require('./categories/08-stbv2light')(this, ctx),
+            require('./categories/09-stbv2temperature')(this, ctx),
+            require('./categories/10-stbv2microphone')(this, ctx),
+            require('./categories/11-stbv2bluetooth')(this, ctx),
+            require('./categories/12-stbv2matrix')(this, ctx),
+            require('./categories/13-stbv2oled')(this, ctx)
         ];
         return [...megaCategories, ...stbCategories];
     }
@@ -1581,7 +272,30 @@ class OpenBlockSTBoardV2Device extends OpenBlockArduinoMega2560Device {
         return Promise.resolve();
     }
 
+    definirModoAvance () {
+        return Promise.resolve();
+    }
+
+    moverServoPuerto () {
+        return Promise.resolve();
+    }
+
+    moverServoPuertoPorPulsos () {
+        return Promise.resolve();
+    }
+
+    desconectarServoPuerto () {
+        return Promise.resolve();
+    }
+
+    moverServoPuertoSuavemente () {
+        return Promise.resolve();
+    }
+
     avanzarMotor () {
+        return Promise.resolve();
+    }
+    retrocederMotor () {
         return Promise.resolve();
     }
 
@@ -1596,20 +310,28 @@ class OpenBlockSTBoardV2Device extends OpenBlockArduinoMega2560Device {
     avanzarMotorPorTiempo () {
         return Promise.resolve();
     }
+    retrocederMotorPorTiempo () {
+        return Promise.resolve();
+    }
 
     avanzarMotorPorTiempoSinEsperar () {
+        return Promise.resolve();
+    }
+    retrocederMotorPorTiempoSinEsperar () {
         return Promise.resolve();
     }
 
     avanzarMotorPorDistancia () {
         return Promise.resolve();
     }
+    retrocederMotorPorDistancia () {
+        return Promise.resolve();
+    }
 
     avanzarMotorPorDistanciaSinEsperar () {
         return Promise.resolve();
     }
-
-    avanzarMotorPorDistanciaGuardada () {
+    retrocederMotorPorDistanciaSinEsperar () {
         return Promise.resolve();
     }
 
@@ -1649,10 +371,6 @@ class OpenBlockSTBoardV2Device extends OpenBlockArduinoMega2560Device {
         return Promise.resolve();
     }
 
-    velocidadGuardadaMotor () {
-        return Promise.resolve();
-    }
-
     motorEnMovimiento () {
         return Promise.resolve();
     }
@@ -1669,23 +387,15 @@ class OpenBlockSTBoardV2Device extends OpenBlockArduinoMega2560Device {
         return Promise.resolve();
     }
 
-    configurarTrigger () {
-        return Promise.resolve();
-    }
-
-    desactivarTrigger () {
-        return Promise.resolve();
-    }
-
-    desactivarTodosLosTriggers () {
-        return Promise.resolve();
-    }
-
     motivoParadaMotor () {
         return Promise.resolve();
     }
 
     codigoErrorNodo () {
+        return Promise.resolve();
+    }
+
+    esperarSeguro () {
         return Promise.resolve();
     }
 
@@ -2042,6 +752,26 @@ class OpenBlockSTBoardV2Device extends OpenBlockArduinoMega2560Device {
     }
 
     mientrasHayaDatosBluetooth () {
+        return Promise.resolve();
+    }
+
+    stbBoardV2_initBootScreen () {
+        return Promise.resolve();
+    }
+
+    arduino_stbv2inicio_stbBoardV2_initBootScreen () {
+        return Promise.resolve();
+    }
+
+    whenarduinobegin () {
+        return Promise.resolve();
+    }
+
+    stbBoardV2_whenArduinoBegin () {
+        return Promise.resolve();
+    }
+
+    arduino_stbv2inicio_stbBoardV2_whenArduinoBegin () {
         return Promise.resolve();
     }
 

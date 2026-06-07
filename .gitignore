@@ -6,7 +6,15 @@ thumbs.db
 
 # NPM
 /node_modules
+stblink/node_modules
+velxio-backend/node_modules
+velxio-backend/venv
 npm-*
+
+# Python
+**/__pycache__/
+*.pyc
+velxio-backend/*.db
 
 # Testing
 /.nyc_output

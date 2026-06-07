@@ -17,16 +17,7 @@ const localResourcesServerUrl = 'http://127.0.0.1:20112/';
 // TODO: change extension spec so that library info, including extension ID, can be collected through static methods
 
 const builtinExtensions = {
-    // This is an example that isn't loaded with the other core blocks,
-    // but serves as a reference for loading core blocks as extensions.
-    coreExample: () => require('../blocks/scratch3_core_example'),
-    // These are the non-core built-in extensions.
-    pen: () => require('../extensions/scratch3_pen'),
-    music: () => require('../extensions/scratch3_music'),
-    text2speech: () => require('../extensions/scratch3_text2speech'),
-    translate: () => require('../extensions/scratch3_translate'),
-    videoSensing: () => require('../extensions/scratch3_video_sensing'),
-    makeymakey: () => require('../extensions/scratch3_makeymakey')
+    coreExample: () => require('../blocks/scratch3_core_example')
 };
 
 const builtinDevices = {
@@ -37,7 +28,6 @@ const builtinDevices = {
     arduinoUnoSE: () => require('../devices/arduinoUno/arduinoUnoSE'),
     // Arduino Leonardo
     arduinoLeonardo: () => require('../devices/arduinoLeonardo/arduinoLeonardo'),
-    makeyMakey: () => require('../devices/arduinoLeonardo/makeyMakey'),
     // Arduino Mega2560
     arduinoMega2560: () => require('../devices/arduinoMega2560/arduinoMega2560'),
     // Arduino Uno R4 Minima
@@ -68,13 +58,7 @@ const builtinDevices = {
     microbitV2: () => require('../devices/microbit/microbitV2'),
     // STBoard custom devices
     stBoardExtension: () => require('../devices/stBoardExtension/stBoardExtension'),
-    stbBoardV2: () => require('../devices/stbBoardV2/stbBoardV2')
-
-    // TODO: transform these to device extension.
-    // wedo2: () => require('../extensions/scratch3_wedo2'),
-    // ev3: () => require('../extensions/scratch3_ev3'),
-    // boost: () => require('../extensions/scratch3_boost'),
-    // gdxfor: () => require('../extensions/scratch3_gdx_for')
+    stbBoardV2: () => require('../devices/stbBoardV2/stbBoardV2'),
 };
 
 /**
@@ -785,8 +769,11 @@ class ExtensionManager {
             blockAllThreads: false,
             arguments: {}
         }, blockInfo);
+        const editingTarget = this.runtime.getEditingTarget() || this.runtime.getTargetForStage();
+        const extensionMessageContext = this.runtime.makeMessageContextForTarget(editingTarget);
         blockInfo.opcode = blockInfo.opcode && this._sanitizeID(blockInfo.opcode);
-        blockInfo.text = blockInfo.text || blockInfo.opcode;
+        const formattedText = maybeFormatMessage(blockInfo.text || blockInfo.opcode, extensionMessageContext);
+        blockInfo.text = (typeof formattedText === 'string' && formattedText.trim()) ? formattedText : (blockInfo.text || blockInfo.opcode);
 
         switch (blockInfo.blockType) {
         case BlockType.EVENT:

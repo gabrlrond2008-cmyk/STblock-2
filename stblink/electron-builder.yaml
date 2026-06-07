@@ -1,0 +1,21 @@
+appId: com.stbacademy.stblink
+productName: "STBLink"
+directories:
+  output: dist
+extraFiles: 
+  - "tools"
+  - "external-resources"
+  - "firmwares"
+  - "logo.ico"
+  - "cert.pem"
+  - "key.pem"
+  - "root.crt"
+win:
+  target: nsis
+  icon: "logo.ico"
+nsis:
+  oneClick: true
+  perMachine: false
+  allowToChangeInstallationDirectory: false
+  installerIcon: "logo.ico"
+  include: "installer.nsh"
