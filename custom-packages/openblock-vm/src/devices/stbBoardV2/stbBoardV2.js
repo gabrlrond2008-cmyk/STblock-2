@@ -31,7 +31,7 @@ const SERIAL_CONFIG = {
     dtr: false
 };
 
-const DIVECE_OPT = {
+const DEVICE_OPT = {
     type: 'arduino',
     fqbn: 'arduino:avr:mega:cpu=atmega2560',
     firmware: 'arduinoMega2560.hex'
@@ -39,7 +39,7 @@ const DIVECE_OPT = {
 
 class STBoardV2Peripheral extends ArduinoPeripheral {
     constructor (runtime, deviceId, originalDeviceId) {
-        super(runtime, deviceId, originalDeviceId, PNPID_LIST, SERIAL_CONFIG, DIVECE_OPT);
+        super(runtime, deviceId, originalDeviceId, PNPID_LIST, SERIAL_CONFIG, DEVICE_OPT);
     }
 }
 
@@ -295,10 +295,6 @@ class OpenBlockSTBoardV2Device extends OpenBlockArduinoMega2560Device {
     avanzarMotor () {
         return Promise.resolve();
     }
-    retrocederMotor () {
-        return Promise.resolve();
-    }
-
     retrocederMotor () {
         return Promise.resolve();
     }

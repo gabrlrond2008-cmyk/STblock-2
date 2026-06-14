@@ -29,6 +29,7 @@ export default {
     'gui.menu-bar.programMode': 'Modo programa',
     'gui.gui.addExtension': 'Añadir extensión',
     'gui.gui.codeTab': 'Código',
+    'gui.gui.simulatorTab': 'Simulador',
     'gui.gui.backdropsTab': 'Fondos',
     'gui.gui.costumesTab': 'Disfraces',
     'gui.gui.soundsTab': 'Sonidos',

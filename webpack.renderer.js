@@ -46,6 +46,11 @@ module.exports = defaultConfig =>
                     from: path.join(getModulePath('openblock-gui'), 'src', 'lib', 'libraries', '*.json'),
                     to: 'static/libraries',
                     flatten: true
+                }]),
+                new CopyWebpackPlugin([{
+                    from: path.join(getModulePath('openblock-gui'), 'build', 'static', 'assets', '*.ttf'),
+                    to: 'static/assets',
+                    flatten: true
                 }])
             ]
         }

@@ -2035,7 +2035,7 @@ class Runtime extends EventEmitter {
         deviceId = this.analysisRealDeviceId(deviceId);
 
         if (this.peripheralExtensions[deviceId]) {
-            this.peripheralExtensions[deviceId].upload(code);
+            return this.peripheralExtensions[deviceId].upload(code);
         }
     }
 

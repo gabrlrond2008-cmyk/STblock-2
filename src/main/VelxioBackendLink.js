@@ -1,4 +1,5 @@
 import { spawn } from 'child_process';
+import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { app } from 'electron';
@@ -48,6 +49,21 @@ class VelxioBackendLink {
         console.log(`[Velxio] arduinoCliPath=${this.arduinoCliPath}`);
         console.log(`[Velxio] arduinoCliConfigPath=${this.arduinoCliConfigPath}`);
 
+        const pythonCmd = (() => {
+            for (const cmd of ['python', 'python3', 'py']) {
+                try {
+                    execSync(`${cmd} --version`, { stdio: 'pipe', timeout: 3000 });
+                    return cmd;
+                } catch {}
+            }
+            return null;
+        })();
+        if (!pythonCmd) {
+            console.warn('[Velxio] Python no está instalado. El backend de simulación no estará disponible.');
+            console.warn('[Velxio] Descarga Python desde https://www.python.org/downloads/');
+            return;
+        }
+
         if (!fs.existsSync(this.velxioPath)) {
             console.error(`[Velxio] Backend path not found: ${this.velxioPath}`);
             return;
@@ -57,9 +73,11 @@ class VelxioBackendLink {
             return;
         }
         
-        this.process = spawn('python', ['-m', 'uvicorn', 'app.main:app', '--port', '8000'], {
+        this.process = spawn(pythonCmd, ['-m', 'uvicorn', 'app.main:app', '--port', '8000'], {
             cwd: this.velxioPath,
             shell: false,
+            detached: true,
+            windowsHide: true,
             env: {
                 ...process.env,
                 ARDUINO_CLI_PATH: this.arduinoCliPath,

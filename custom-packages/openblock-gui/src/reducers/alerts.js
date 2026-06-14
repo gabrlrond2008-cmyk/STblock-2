@@ -55,9 +55,7 @@ const reducer = function (state, action) {
                 newAlert.showSaveNow = alertData.showSaveNow;
 
                 newList.push(newAlert);
-                return Object.assign({}, state, {
-                    alertsList: newList
-                });
+                return {...state, alertsList: newList};
             }
         }
         return state;
@@ -75,9 +73,7 @@ const reducer = function (state, action) {
         };
         newList.push(newAlert);
 
-        return Object.assign({}, state, {
-            alertsList: newList
-        });
+        return {...state, alertsList: newList};
     }
     case SHOW_DEVICE_REALTIME_ALERT: {
         const newList = state.alertsList.filter(curAlert => (
@@ -95,17 +91,13 @@ const reducer = function (state, action) {
         };
         newList.push(newAlert);
 
-        return Object.assign({}, state, {
-            alertsList: newList
-        });
+        return {...state, alertsList: newList};
     }
     case CLEAR_DEVICE_REALTIME_ALERT: {
         const newList = state.alertsList.filter(curAlert => (
             curAlert.extensionId !== `${action.device.deviceId}alert`
         ));
-        return Object.assign({}, state, {
-            alertsList: newList
-        });
+        return {...state, alertsList: newList};
     }
     case CLOSE_ALERT_WITH_ID:
     case CLOSE_ALERT: {
@@ -115,16 +107,14 @@ const reducer = function (state, action) {
         }
         const newList = state.alertsList.slice();
         newList.splice(action.index, 1);
-        return Object.assign({}, state, {
-            alertsList: newList
-        });
+        return {...state, alertsList: newList};
     }
     case CLOSE_ALERTS_WITH_ID: {
-        return Object.assign({}, state, {
+        return {...state,
             alertsList: state.alertsList.filter(curAlert => (
                 curAlert.alertId !== action.alertId
             ))
-        });
+        };
     }
     default:
         return state;

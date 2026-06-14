@@ -5,8 +5,6 @@ import React from 'react';
 import {defineMessages, FormattedMessage, injectIntl, intlShape} from 'react-intl';
 import {connect} from 'react-redux';
 import MediaQuery from 'react-responsive';
-import {Tab, Tabs, TabList, TabPanel} from 'react-tabs';
-import tabStyles from 'react-tabs/style/react-tabs.css';
 import VM from 'openblock-vm';
 import Renderer from 'scratch-render';
 
@@ -41,6 +39,7 @@ import {resolveStageSize} from '../../lib/screen-utils';
 import styles from './gui.css';
 import addExtensionIcon from './icon--extensions.svg';
 import codeIcon from './icon--code.svg';
+import simuladorIcon from './icon--simulador.svg';
 
 const messages = defineMessages({
     addExtension: {
@@ -140,15 +139,6 @@ const GUIComponent = props => {
         return <Box {...componentProps}>{children}</Box>;
     }
 
-    const tabClassNames = {
-        tabs: styles.tabs,
-        tab: classNames(tabStyles.reactTabsTab, styles.tab),
-        tabList: classNames(tabStyles.reactTabsTabList, styles.tabList),
-        tabPanel: classNames(tabStyles.reactTabsTabPanel, styles.tabPanel),
-        tabPanelSelected: classNames(tabStyles.reactTabsTabPanelSelected, styles.isSelected),
-        tabSelected: classNames(tabStyles.reactTabsTabSelected, styles.isSelected)
-    };
-
     if (isRendererSupported === null) {
         isRendererSupported = Renderer.isSupported();
     }
@@ -161,6 +151,47 @@ const GUIComponent = props => {
         window.addEventListener('show-stbboard-pinout', handleShowPinout);
         return () => window.removeEventListener('show-stbboard-pinout', handleShowPinout);
     }, []);
+
+    const iframeRef = React.useRef(null);
+
+    const performSimulation = (iframe) => {
+        if (!vm || !vm.runtime) return;
+        const device = vm.runtime.getDevice();
+        let deviceId = 'arduinoUno';
+        if (device && device.deviceId) {
+            deviceId = device.deviceId;
+        }
+
+        let code = '';
+        try {
+            const workspace = window.ScratchBlocks.getMainWorkspace();
+            code = window.ScratchBlocks.Python.workspaceToCode(workspace);
+        } catch (e) {
+            code = '';
+        }
+
+        const compatMap = {
+            'arduinoUno': 'arduino-uno',
+            'arduinoNano': 'arduino-nano',
+            'arduinoMega2560': 'arduino-mega',
+            'arduinoMega': 'arduino-mega',
+            'esp32': 'esp32',
+            'stbBoardV2': 'arduino-mega',
+            'stbBoardV2_mega': 'arduino-mega'
+        };
+
+        iframe.contentWindow.postMessage({
+            action: 'SIMULATE',
+            code: code,
+            boardId: compatMap[deviceId] || deviceId
+        }, 'http://127.0.0.1:8000');
+    };
+
+    React.useEffect(() => {
+        if (activeTabIndex === 1 && iframeRef.current && iframeRef.current.contentWindow) {
+            performSimulation(iframeRef.current);
+        }
+    }, [activeTabIndex]);
 
     return (<MediaQuery minWidth={layout.fullSizeMinWidth}>{isFullSize => {
         const stageSize = resolveStageSize(stageSizeMode, isFullSize);
@@ -404,63 +435,21 @@ const GUIComponent = props => {
                                 />
                             </Box>
                         </Box>
-                        {((isRealtimeMode === false) && (stageSizeMode !== STAGE_SIZE_MODES.hide)) ? (
-                            isSimulatorOpen && isElectron ? (
-                                <Box className={classNames(styles.hardwareWrapper)} style={{width: '70vw', display: 'flex', flexDirection: 'column', background: '#1a2a25'}}>
-                                    <div style={{height: '40px', background: '#0f1f1a', borderBottom: '1px solid #1F6F5F', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 15px'}}>
-                                        <span style={{color: '#1F6F5F', fontWeight: 'bold', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px'}}>
-                                            <div style={{width: '8px', height: '8px', borderRadius: '50%', background: '#1F6F5F', boxShadow: '0 0 8px #1F6F5F'}}></div>
-                                            Motor de Simulación Electrónica
-                                        </span>
-                                        <button 
-                                            className={styles.simulatorCloseButton}
-                                            onClick={() => onToggleSimulator(false)}
-                                        >
-                                            ✕ Cerrar
-                                        </button>
-                                    </div>
-                                    <div style={{flex: 1, position: 'relative'}}>
-                                        <iframe
-                                            src='http://127.0.0.1:8000/velxio/index.html#/editor'
-                                            style={{width: '100%', height: '100%', border: 'none'}}
-                                            title="Velxio Simulator"
-                                        />
-                                    </div>
-                                </Box>
-                            ) : (
-                                <Box style={{display: 'flex', flexDirection: 'column', flex: '0 0 auto', minWidth: 0}}>
-                                    <Box style={{display: 'flex', justifyContent: 'center'}}>
-                                        <button 
-                                            className={styles.simulatorButton}
-                                            onClick={() => {
-                                                if (isElectron) {
-                                                    onToggleSimulator(true);
-                                                    return;
-                                                }
-                                                setShowWebSimulatorNotice(true);
-                                            }}
-                                        >
-                                            {isElectron ? 'Abrir Simulador' : 'Conocer Simulación'}
-                                        </button>
-                                    </Box>
-                                    <Hardware
-                                        vm={vm}
-                                        stageSize={stageSize}
-                                    />
-                                </Box>
-                            )
+                        {(isRealtimeMode === false) ? (
+                            <Hardware
+                                vm={vm}
+                                stageSize={stageSize}
+                            />
                         ) : null}
                         <Box className={styles.editorWrapper}>
-                            <Tabs
-                                forceRenderTabPanel
-                                className={tabClassNames.tabs}
-                                selectedIndex={activeTabIndex}
-                                selectedTabClassName={tabClassNames.tabSelected}
-                                selectedTabPanelClassName={tabClassNames.tabPanelSelected}
-                                onSelect={onActivateTab}
-                            >
-                                <TabList className={tabClassNames.tabList}>
-                                    <Tab className={tabClassNames.tab}>
+                            <div className={styles.tabs}>
+                                <div className={styles.tabList}>
+                                    <div
+                                        className={classNames(styles.tab, {[styles.isSelected]: activeTabIndex === 0})}
+                                        onClick={() => onActivateTab(0)}
+                                        role="tab"
+                                        style={{cursor: 'pointer'}}
+                                    >
                                         <img
                                             draggable={false}
                                             src={codeIcon}
@@ -470,40 +459,80 @@ const GUIComponent = props => {
                                             description="Button to get to the code panel"
                                             id="gui.gui.codeTab"
                                         />
-                                    </Tab>
-                                </TabList>
-                                <TabPanel className={tabClassNames.tabPanel}>
-                                    <Box className={styles.blocksWrapper}>
-                                        <Blocks
-                                            canUseCloud={canUseCloud}
-                                            grow={1}
-                                            isVisible={blocksTabVisible}
-                                            options={{
-                                                media: `${basePath}static/blocks-media/`
-                                            }}
-                                            stageSize={stageSize}
-                                            vm={vm}
-                                            onShowMessageBox={onShowMessageBox}
+                                    </div>
+                                    <div
+                                        className={classNames(styles.tab, {[styles.isSelected]: activeTabIndex === 1})}
+                                        onClick={() => onActivateTab(1)}
+                                        role="tab"
+                                        style={{cursor: 'pointer'}}
+                                    >
+                                        <img
+                                            draggable={false}
+                                            src={simuladorIcon}
                                         />
-                                    </Box>
-                                    <Box className={styles.extensionButtonContainer}>
-                                        <button
-                                            className={styles.extensionButton}
-                                            title={intl.formatMessage(messages.addExtension)}
-                                            onClick={onExtensionButtonClick}
-                                        >
-                                            <img
-                                                className={styles.extensionButtonIcon}
-                                                draggable={false}
-                                                src={addExtensionIcon}
+                                        <FormattedMessage
+                                            defaultMessage="Simulator"
+                                            description="Button to get to the simulator panel"
+                                            id="gui.gui.simulatorTab"
+                                        />
+                                    </div>
+                                </div>
+                                <div className={styles.tabPanel}>
+                                    <div style={{
+                                        opacity: activeTabIndex === 0 ? 1 : 0,
+                                        pointerEvents: activeTabIndex === 0 ? 'auto' : 'none',
+                                        position: 'relative',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        flexGrow: 1
+                                    }}>
+                                        <Box className={styles.blocksWrapper}>
+                                            <Blocks
+                                                canUseCloud={canUseCloud}
+                                                grow={1}
+                                                isVisible={true}
+                                                options={{
+                                                    media: `${basePath}static/blocks-media/`
+                                                }}
+                                                stageSize={stageSize}
+                                                vm={vm}
+                                                onShowMessageBox={onShowMessageBox}
                                             />
-                                        </button>
-                                    </Box>
-                                    <Box className={styles.watermark}>
-                                        <Watermark />
-                                    </Box>
-                                </TabPanel>
-                            </Tabs>
+                                        </Box>
+                                        <Box className={styles.extensionButtonContainer}>
+                                            <button
+                                                className={styles.extensionButton}
+                                                title={intl.formatMessage(messages.addExtension)}
+                                                onClick={onExtensionButtonClick}
+                                            >
+                                                <img
+                                                    className={styles.extensionButtonIcon}
+                                                    draggable={false}
+                                                    src={addExtensionIcon}
+                                                />
+                                            </button>
+                                        </Box>
+                                        <Box className={styles.watermark}>
+                                            <Watermark />
+                                        </Box>
+                                    </div>
+                                    {activeTabIndex === 1 && (
+                                        <Box className={styles.simuladorPanel}>
+                                            <iframe
+                                                ref={iframeRef}
+                                                src='http://127.0.0.1:8000/velxio/index.html#/editor'
+                                                style={{width: '100%', height: '100%', border: 'none'}}
+                                                title="Velxio Simulator"
+                                                onLoad={() => {
+                                                    if (iframeRef.current && iframeRef.current.contentWindow) {
+                                                        performSimulation(iframeRef.current);
+                                                    }
+                                                }}
+                                            />
+                                        </Box>
+                                    )}
+                                </div>
+                            </div>
                             {/*
                                     backpackVisible ? (
                                         <Backpack host={backpackHost} />

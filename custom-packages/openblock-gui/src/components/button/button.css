@@ -15,7 +15,7 @@
 }
 
 .outlined-button:hover {
-    background-color: #2FA084;
+    background-color: var(--drop-highlight);
     color: white;
 }
 

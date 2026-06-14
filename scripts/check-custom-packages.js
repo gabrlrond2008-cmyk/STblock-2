@@ -35,6 +35,14 @@ const overrides = [
     {
         source: 'custom-packages/openblock-gui/src/containers/hardware-console.jsx',
         target: 'node_modules/openblock-gui/src/containers/hardware-console.jsx'
+    },
+    {
+        source: 'custom-packages/openblock-gui/src/components/prompt/prompt.jsx',
+        target: 'node_modules/openblock-gui/src/components/prompt/prompt.jsx'
+    },
+    {
+        source: 'custom-packages/openblock-gui/src/containers/blocks.jsx',
+        target: 'node_modules/openblock-gui/src/containers/blocks.jsx'
     }
 ];
 

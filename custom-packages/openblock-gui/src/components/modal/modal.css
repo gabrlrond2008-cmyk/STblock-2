@@ -9,7 +9,7 @@
     right: 0;
     bottom: 0;
     z-index: $z-index-modal;
-    background-color: $ui-modal-overlay;
+    background-color: var(--ui-modal-overlay);
 }
 
 .modal-content * {
@@ -25,7 +25,7 @@
     user-select: none;
 
     font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
-    color: $text-primary;
+    color: var(--text-primary);
     overflow: hidden;
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
 }
@@ -41,7 +41,7 @@
     -webkit-overflow-scrolling: 'touch';
     user-select: none;
 
-    background-color: $ui-secondary;
+    background-color: var(--ui-secondary);
 
     margin: 0;
     border: none;
@@ -59,7 +59,7 @@ $sides: 20rem;
 
     box-sizing: border-box;
     width: 100%;
-    background-color: $motion-primary;
+    background-color: var(--motion-primary);
 
     font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
     font-size: 1rem;
@@ -71,7 +71,7 @@ $sides: 20rem;
     align-items: center;
     padding: 1rem;
     text-decoration: none;
-    color: $ui-white;
+    color: var(--ui-white);
     user-select: none;
 }
 

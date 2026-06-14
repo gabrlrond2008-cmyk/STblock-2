@@ -235,7 +235,7 @@ const alerts = [
         closeButton: true,
         content: (
             <FormattedMessage
-                defaultMessage="Workspace is not empty, plese clean you workspace first"
+                defaultMessage="Workspace is not empty, please clean your workspace first"
                 description="Message indicating that workspace is not empty"
                 id="gui.alerts.workspaceIsNotEmpty"
             />
@@ -280,7 +280,7 @@ const alerts = [
         closeButton: true,
         content: (
             <FormattedMessage
-                defaultMessage="Plese select a device first"
+                defaultMessage="Please select a device first"
                 description="Message indicating that device is not selected"
                 id="gui.alerts.selectADeviceFirst"
             />
@@ -295,9 +295,24 @@ const alerts = [
         closeButton: true,
         content: (
             <FormattedMessage
-                defaultMessage="Plese connect a peripheral first"
+                defaultMessage="Please connect a peripheral first"
                 description="Message indicating that no peripheral is connected"
                 id="gui.alerts.connectAPeripheralFirst"
+            />
+        ),
+        level: AlertLevels.WARN,
+        maxDisplaySecs: 5
+    },
+    {
+        alertId: 'waitingConnection',
+        alertType: AlertTypes.STANDARD,
+        clearList: ['waitingConnection'],
+        closeButton: true,
+        content: (
+            <FormattedMessage
+                defaultMessage="Reconnect the device"
+                description="Message indicating that device connection is waiting"
+                id="gui.alerts.waitingConnection"
             />
         ),
         level: AlertLevels.WARN,

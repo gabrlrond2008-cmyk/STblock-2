@@ -16,6 +16,10 @@ body {
     background-color: #1F6F5F;
 }
 
+:global(html.dark-theme) body {
+    background-color: var(--ui-primary, #000000);
+}
+
 :global(.blocklyTrash) {
     transition: filter 0.2s ease, opacity 0.2s ease;
 }

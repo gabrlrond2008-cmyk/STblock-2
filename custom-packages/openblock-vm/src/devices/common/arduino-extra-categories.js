@@ -73,7 +73,13 @@ const EXTRA_STUBS = [
     'dataConstrain',
     'dataConvert',
     'dataConvertASCIICharacter',
-    'dataConvertASCIINumber'
+    'dataConvertASCIINumber',
+    'attachInterrupt',
+    'detachInterrupt',
+    'serialBegin',
+    'serialPrint',
+    'serialAvailable',
+    'serialReadAByte'
 ];
 
 const pickMenu = ctx => ctx.PINS_MENU || ctx.OUT_PINS_MENU || [];

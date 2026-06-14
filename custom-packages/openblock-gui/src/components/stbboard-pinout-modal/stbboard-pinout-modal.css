@@ -621,3 +621,147 @@
     0% { transform: scale(0.9); opacity: 1; }
     100% { transform: scale(2.2); opacity: 0; }
 }
+
+/* Dark theme overrides */
+:root.dark-theme .modalContainer {
+    background: #050505;
+    border: 2px solid #4fc3a1;
+    color: #d4d4d4;
+}
+
+:root.dark-theme .modalHeader {
+    background: #050505;
+    border-bottom: 1px solid #1a1a1a;
+}
+
+:root.dark-theme .headerMainTitle {
+    color: #d4d4d4;
+}
+
+:root.dark-theme .viewTabs {
+    background: #0a0a0a;
+    border: 1px solid #1a1a1a;
+}
+
+:root.dark-theme .tabBtn {
+    color: #888;
+}
+
+:root.dark-theme .tabBtn:hover {
+    color: #d4d4d4;
+}
+
+:root.dark-theme .closeBtn {
+    background: #0a0a0a;
+    border: 1px solid #1a1a1a;
+    color: #888;
+}
+
+:root.dark-theme .closeBtn:hover {
+    background: #1a0a0a;
+    border-color: #8a3a3a;
+    color: #ef5350;
+}
+
+:root.dark-theme .modalBody {
+    background: #000000;
+}
+
+:root.dark-theme .boardColumn {
+    background: #030303;
+    border: 1px solid #1a1a1a;
+}
+
+:root.dark-theme .boardFrame {
+    background: #050505;
+    border: 1px solid #1a1a1a;
+}
+
+:root.dark-theme .sidebarColumn {
+    background: #030303;
+    border: 1px solid #1a1a1a;
+}
+
+:root.dark-theme .inspectorTitle {
+    color: #d4d4d4;
+}
+
+:root.dark-theme .inspectorDesc {
+    color: #999;
+}
+
+:root.dark-theme .miniCloseBtn {
+    background: transparent;
+    color: #666;
+}
+
+:root.dark-theme .miniCloseBtn:hover {
+    background: #0a0a0a;
+    color: #d4d4d4;
+}
+
+:root.dark-theme .closeupFrame {
+    background: #050505;
+    border: 1px solid #1a1a1a;
+}
+
+:root.dark-theme .portBlock {
+    background: #030303;
+    border: 1.5px solid #1a1a1a;
+    border-left: 5px solid #4fc3a1;
+}
+
+:root.dark-theme .portBlock:hover {
+    border-color: #333;
+}
+
+:root.dark-theme .pinDetailBadge {
+    background: #080808;
+    border: 1px solid #1a1a1a;
+    color: #999;
+}
+
+:root.dark-theme .pinDetailBadge:hover {
+    background: #111;
+    color: #d4d4d4;
+}
+
+:root.dark-theme .detailItem {
+    background: #050505;
+    border: 1px solid #1a1a1a;
+}
+
+:root.dark-theme .detailLabel {
+    color: #666;
+}
+
+:root.dark-theme .detailValue {
+    color: #bbb;
+}
+
+:root.dark-theme .coordinatesPanel {
+    background: #0a0500;
+    border: 1px dashed #8a5a00;
+}
+
+:root.dark-theme .panelTitle {
+    color: #cc8800;
+}
+
+:root.dark-theme .coordsTextArea {
+    background: #000000;
+    border: 1px solid #8a5a00;
+    color: #cc8800;
+}
+
+:root.dark-theme .panelHint {
+    color: #996600;
+}
+
+:root.dark-theme .toggleSlider {
+    background-color: #333;
+}
+
+:root.dark-theme .toggleContainer {
+    color: #888;
+}

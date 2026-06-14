@@ -12,6 +12,7 @@ import Updater from './OpenblockDesktopUpdater';
 import DesktopLink from './OpenblockDesktopLink.js';
 import VelxioBackendLink from './VelxioBackendLink.js';
 import MacOSMenu from './MacOSMenu';
+import DeviceDetector from './devices/DeviceDetector.js';
 import log from '../common/log.js';
 import {displayVersion, productName} from '../../package.json';
 
@@ -40,6 +41,7 @@ if (!storage.get('locale') || storage.get('locale') === 'zh-cn' || storage.get('
 
 const desktopLink = new DesktopLink();
 const velxioLink = new VelxioBackendLink();
+const deviceDetector = new DeviceDetector();
 
 formatMessage.setup({translations: locales});
 
@@ -50,8 +52,8 @@ app.allowRendererProcessReuse = true;
 app.commandLine.appendSwitch('allow-insecure-localhost', 'true');
 
 // enable gpu and ignore gpu blacklist
-app.commandLine.hasSwitch('enable-gpu');
-app.commandLine.hasSwitch('ignore-gpu-blacklist');
+app.commandLine.appendSwitch('enable-gpu');
+app.commandLine.appendSwitch('ignore-gpu-blacklist');
 
 telemetry.appWasOpened();
 
@@ -525,6 +527,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('will-quit', () => {
+    deviceDetector.stop();
     velxioLink.stop();
     telemetry.appWillClose();
 });
@@ -593,6 +596,13 @@ app.on('ready', () => {
         _windows.main = createMainWindow();
         _windows.main.on('closed', () => {
             delete _windows.main;
+        });
+
+        // Auto-detect USB devices and notify renderer
+        deviceDetector.start(({deviceId, name, pnpid, candidates}) => {
+            if (_windows.main && !_windows.main.isDestroyed()) {
+                _windows.main.webContents.send('auto-detect-device', {deviceId, name, pnpid, candidates});
+            }
         });
 
         _windows.about = createAboutWindow();

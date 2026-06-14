@@ -6,11 +6,11 @@
 }
 
 .body {
-    background: $ui-white;
+    background: var(--ui-white);
 }
 
 .bottom-area {
-    background-color: $ui-white;
+    background-color: var(--ui-white);
     text-align: center;
     display: flex;
     flex-direction: row;
@@ -31,7 +31,7 @@
     height: 38px;
     padding: 0 1rem;
     border-radius: $button-radius;
-    background: $motion-primary;
+    background: var(--motion-primary);
     color: white;
     font-weight: 600;
     font-size: 0.85rem;
@@ -43,7 +43,7 @@
 }
 
 .connection-button:hover {
-    background-color: $motion-tertiary;
+    background-color: var(--motion-tertiary);
 }
 
 .connection-button:active {
@@ -51,12 +51,12 @@
 }
 
 .connection-button:disabled {
-    background: $motion-transparent;
+    background: var(--motion-transparent);
 }
 
 .terminal-warper{
     height: 300px;
-    background-color: $ui-primary;
+    background-color: var(--ui-primary);
     margin-bottom: 20px;
     border-radius: $button-radius;
     transition: background-color 150ms ease;

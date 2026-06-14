@@ -24,31 +24,35 @@ class HardwareHeader extends React.Component {
         ]);
     }
 
-    handleUpload () {
-        if (this.props.peripheralName) {
-            const blocklyBlockCanvas = document.querySelector('.blocklyWorkspace .blocklyBlockCanvas');
-            if (blocklyBlockCanvas.childNodes.length === 0) {
-                this.props.onWorkspaceIsEmpty();
-            } else {
-                this.props.vm.runtime.setRealtimeMode(false);
-                let code = this.props.codeEditorValue;
-                if (!code || code === 'undefined') {
-                    try {
-                        const workspace = window.ScratchBlocks.getMainWorkspace();
-                        code = window.ScratchBlocks.Python.workspaceToCode(workspace);
-                    } catch (e) {
-                        code = 'Error generating code: ' + e.message;
-                    }
-                }
-                try {
-                    this.props.vm.uploadToPeripheral(this.props.deviceId, code);
-                    this.props.onOpenUploadProgress();
-                } catch (e) {
-                    this.props.onNoPeripheralIsConnected();
-                }
-            }
-        } else {
+    async handleUpload () {
+        if (this.props.isWaitingReconnect) {
+            this.props.onWaitingConnection();
+            return;
+        }
+        if (!this.props.peripheralName) {
             this.props.onNoPeripheralIsConnected();
+            return;
+        }
+        const blocklyBlockCanvas = document.querySelector('.blocklyWorkspace .blocklyBlockCanvas');
+        if (!blocklyBlockCanvas || blocklyBlockCanvas.childNodes.length === 0) {
+            this.props.onWorkspaceIsEmpty();
+            return;
+        }
+        this.props.vm.runtime.setRealtimeMode(false);
+        let code = this.props.codeEditorValue;
+        if (!code || code === 'undefined') {
+            try {
+                const workspace = window.ScratchBlocks.getMainWorkspace();
+                code = window.ScratchBlocks.Python.workspaceToCode(workspace);
+            } catch (e) {
+                code = 'Error generating code: ' + e.message;
+            }
+        }
+        this.props.onOpenUploadProgress();
+        try {
+            await this.props.vm.uploadToPeripheral(this.props.deviceId, code);
+        } catch (e) {
+            this.props.onUploadError();
         }
     }
 
@@ -67,7 +71,9 @@ class HardwareHeader extends React.Component {
             'arduinoNano': 'arduino-nano',
             'arduinoMega2560': 'arduino-mega',
             'arduinoMega': 'arduino-mega',
-            'esp32': 'esp32'
+            'esp32': 'esp32',
+            'stbBoardV2': 'arduino-mega',
+            'stbBoardV2_mega': 'arduino-mega'
         };
 
         const velxioBoardId = compatMap[deviceId] || deviceId;
@@ -104,8 +110,10 @@ HardwareHeader.propTypes = {
     deviceId: PropTypes.string,
     onNoPeripheralIsConnected: PropTypes.func.isRequired,
     onOpenUploadProgress: PropTypes.func,
+    onUploadError: PropTypes.func.isRequired,
     onWorkspaceIsEmpty: PropTypes.func.isRequired,
     peripheralName: PropTypes.string,
+    isWaitingReconnect: PropTypes.bool,
     stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
     vm: PropTypes.instanceOf(VM).isRequired
 };
@@ -114,15 +122,18 @@ const mapStateToProps = state => ({
     codeEditorValue: state.scratchGui.code.codeEditorValue,
     deviceId: state.scratchGui.device.deviceId,
     deviceType: state.scratchGui.device.deviceType,
-    peripheralName: state.scratchGui.connectionModal.peripheralName
+    peripheralName: state.scratchGui.connectionModal.peripheralName,
+    isWaitingReconnect: state.scratchGui.connectionModal.isWaitingReconnect
 });
 
 const mapDispatchToProps = dispatch => ({
     onNoPeripheralIsConnected: () => showAlertWithTimeout(dispatch, 'connectAPeripheralFirst'),
+    onWaitingConnection: () => showAlertWithTimeout(dispatch, 'waitingConnection'),
     onSetStageLarge: () => dispatch(setStageSize(STAGE_SIZE_MODES.large)),
     onSetStageSmall: () => dispatch(setStageSize(STAGE_SIZE_MODES.small)),
     onSetStageHide: () => dispatch(setStageSize(STAGE_SIZE_MODES.hide)),
     onOpenUploadProgress: () => dispatch(openUploadProgress()),
+    onUploadError: () => showAlertWithTimeout(dispatch, 'uploadError'),
     onWorkspaceIsEmpty: () => showAlertWithTimeout(dispatch, 'workspaceIsEmpty')
 });
 

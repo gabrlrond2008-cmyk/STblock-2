@@ -105,8 +105,8 @@ const overrides = [
         target: 'node_modules/openblock-gui/src/components/blocks/blocks.css'
     },
     {
-        source: 'custom-packages/openblock-gui/src/components/blocks/StrictFlyout.jsx',
-        target: 'node_modules/openblock-gui/src/components/blocks/StrictFlyout.jsx'
+        source: 'custom-packages/openblock-gui/src/components/prompt/prompt.jsx',
+        target: 'node_modules/openblock-gui/src/components/prompt/prompt.jsx'
     },
     {
         source: 'custom-packages/openblock-blocks/blocks_compressed_vertical.js',
@@ -147,6 +147,10 @@ const overrides = [
     {
         source: 'custom-packages/openblock-gui/src/components/menu-bar/icon--wiki.svg',
         target: 'node_modules/openblock-gui/src/components/menu-bar/icon--wiki.svg'
+    },
+    {
+        source: 'custom-packages/openblock-gui/src/components/menu-bar/icon--connected.svg',
+        target: 'node_modules/openblock-gui/src/components/menu-bar/icon--connected.svg'
     },
     {
         source: 'custom-packages/openblock-gui/src/components/library-item/program-language-microPython.svg',
@@ -357,6 +361,18 @@ const overrides = [
     {
         source: 'custom-packages/openblock-vm/src/devices/stbBoardV2/categories/13-stbv2oled.js',
         target: 'node_modules/openblock-vm/src/devices/stbBoardV2/categories/13-stbv2oled.js'
+    },
+    {
+        source: 'custom-packages/openblock-gui/src/components/gui/icon--simulador.svg',
+        target: 'node_modules/openblock-gui/src/components/gui/icon--simulador.svg'
+    },
+    {
+        source: 'custom-packages/openblock-gui/src/containers/gui.jsx',
+        target: 'node_modules/openblock-gui/src/containers/gui.jsx'
+    },
+    {
+        source: 'custom-packages/openblock-gui/src/lib/project-fetcher-hoc.jsx',
+        target: 'node_modules/openblock-gui/src/lib/project-fetcher-hoc.jsx'
     }
 ];
 

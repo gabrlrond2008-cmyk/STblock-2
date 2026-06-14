@@ -6,11 +6,11 @@
 }
 
 .header {
-    background-color: $motion-primary;
+    background-color: var(--motion-primary);
 }
 
 .body {
-    background: $ui-white;
+    background: var(--ui-white);
 }
 
 .label {
@@ -37,7 +37,7 @@
     justify-content: space-between;
     align-items: center;
 
-    background-color: $ui-white;
+    background-color: var(--ui-white);
     border-radius: 0.25rem;
     padding: 10px;
     width: 100%;
@@ -87,7 +87,7 @@
     border-radius: $button-radius;
     font-weight: 600;
     font-size: 0.85rem;
-    background: $motion-primary;
+    background: var(--motion-primary);
     border: none;
     color: white;
     cursor: pointer;
@@ -95,7 +95,7 @@
 }
 
 .peripheral-tile button:hover {
-    background-color: #2FA084;
+    background-color: var(--drop-highlight);
 }
 
 .peripheral-tile button:active {
@@ -121,7 +121,7 @@
 .signal-bar {
     width: 4px;
     border-radius: 4px;
-    background-color: #DBDBDB;
+    background-color: var(--ui-tertiary);
 }
 
 .signal-bar:nth-of-type(1) { height: 25%; }
@@ -130,7 +130,7 @@
 .signal-bar:nth-of-type(4) { height: 100%; }
 
 .green-bar {
-    background-color: $pen-primary;
+    background-color: var(--pen-primary);
 }
 
 .radar-small {
@@ -189,9 +189,9 @@
     right: -15px;
     left: -15px;
     padding: 5px 5px;
-    background-color: $motion-primary;
+    background-color: var(--motion-primary);
     border-radius: 100%;
-    box-shadow: 0px 0px 0px 4px $motion-transparent;
+    box-shadow: 0px 0px 0px 4px var(--motion-transparent);
     animation: wiggle 0.5s infinite ease-in-out alternate;
 }
 
@@ -201,9 +201,9 @@
     right: -15px;
     left: -15px;
     padding: 5px 5px;
-    background-color: $pen-primary;
+    background-color: var(--pen-primary);
     border-radius: 100%;
-    box-shadow: 0px 0px 0px 4px $pen-transparent;
+    box-shadow: 0px 0px 0px 4px var(--pen-transparent);
 }
 
 @keyframes wiggle {
@@ -217,9 +217,9 @@
 .bluetooth-centered-icon {
     position: absolute;
     padding: 5px 5px;
-    background-color: $motion-primary;
+    background-color: var(--motion-primary);
     border-radius: 100%;
-    box-shadow: 0px 0px 0px 2px $motion-transparent;
+    box-shadow: 0px 0px 0px 2px var(--motion-transparent);
 }
 
 .peripheral-tile-widgets {
@@ -228,7 +228,7 @@
 }
 
 .body-head-area {
-    background-color: $ui-white;
+    background-color: var(--ui-white);
     padding: 0.5rem 1rem;
     display: flex;
     flex-direction: row;
@@ -242,7 +242,7 @@
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-size: 0.75rem;
     font-weight: normal;
-    color: $text-primary;
+    color: var(--text-primary);
 }
 
 .check-box input{
@@ -263,7 +263,7 @@
     bottom: 0.75rem;
     right: 0.75rem;
     content: "";
-    background: #FFF;
+    background: var(--ui-white);
     background-position:center;
 }
 
@@ -271,17 +271,17 @@
     display: block;
     width: 0.8rem;
     height: 0.8rem;
-    border: 0.05rem solid $motion-primary;
+    border: 0.05rem solid var(--motion-primary);
     border-radius: 0.25rem;
     content: "";
-    background-image: linear-gradient($motion-primary, $motion-primary);
+    background-image: linear-gradient(var(--motion-primary), var(--motion-primary));
     background-repeat: no-repeat;
     background-position:center;
 }
 
 .activityArea {
     height: 165px;
-    background-color: $motion-light-transparent;
+    background-color: var(--motion-light-transparent);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -325,12 +325,12 @@
 }
 
 .help-step-number {
-    background: $pen-primary;
+    background: var(--pen-primary);
     border-radius: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
-    color: $ui-white;
+    color: var(--ui-white);
     font-weight: bold;
     min-width: 2rem;
     height: 2rem;
@@ -359,7 +359,7 @@
     height: 38px;
     padding: 0 1rem;
     border-radius: $button-radius;
-    background: $motion-primary;
+    background: var(--motion-primary);
     color: white;
     font-weight: 600;
     font-size: 0.85rem;
@@ -372,7 +372,7 @@
 }
 
 .connection-button:hover {
-    background-color: $motion-tertiary;
+    background-color: var(--motion-tertiary);
 }
 
 .connection-button:active {
@@ -380,7 +380,7 @@
 }
 
 .connection-button:disabled {
-    background: $motion-transparent;
+    background: var(--motion-transparent);
 }
 
 .segmented-button {
@@ -419,7 +419,7 @@
 }
 
 .red-button {
-    background: $red-primary;
+    background: var(--red-primary);
 }
 
 .corner-buttons {
@@ -430,7 +430,7 @@
 }
 
 .bottom-area {
-    background-color: $ui-white;
+    background-color: var(--ui-white);
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -463,11 +463,11 @@
 }
 
 .dots-holder-success {
-    background: $pen-transparent;
+    background: var(--pen-transparent);
 }
 
 .dots-holder-error {
-    background: $error-transparent;
+    background: var(--error-transparent);
 }
 
 .dot {
@@ -482,17 +482,17 @@
 }
 
 .inactive-step-dot {
-    background: $motion-transparent;
+    background: var(--motion-transparent);
 }
 
 .active-step-dot {
-    background: $motion-primary;
+    background: var(--motion-primary);
 }
 
 .success-dot {
-    background: $pen-primary;
+    background: var(--pen-primary);
 }
 
 .error-dot {
-    background: $error-primary;
+    background: var(--error-primary);
 }

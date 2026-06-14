@@ -52,27 +52,27 @@ const HardwareConsoleComponent = props => {
                     </span>
                 </ScrollableFeed>
             </Box>
-            <button
-                className={classNames(styles.button, styles.pauseButton)}
-                onClick={onClickPause}
-            >
-                <img
-                    alt="Pause"
-                    className={classNames(styles.pauseIcon)}
-                    src={isPause ? startIcon : pauseIcon}
-                />
-            </button>
-            <button
-                className={classNames(styles.button, styles.cleanButton)}
-                onClick={onClickClean}
-            >
-                <img
-                    alt="Clean"
-                    className={classNames(styles.cleanIcon)}
-                    src={cleanIcon}
-                />
-            </button>
             <Box className={styles.consoleMenuWarpper}>
+                <button
+                    className={classNames(styles.button, styles.pauseButton)}
+                    onClick={onClickPause}
+                >
+                    <img
+                        alt="Pause"
+                        className={classNames(styles.pauseIcon)}
+                        src={isPause ? startIcon : pauseIcon}
+                    />
+                </button>
+                <button
+                    className={classNames(styles.button, styles.cleanButton)}
+                    onClick={onClickClean}
+                >
+                    <img
+                        alt="Clean"
+                        className={classNames(styles.cleanIcon)}
+                        src={cleanIcon}
+                    />
+                </button>
                 <input
                     className={styles.consoleInput}
                     onChange={onInputChange}

@@ -1,3 +1,4 @@
+/* SCSS variables (compile-time) — backward compat with original openblock-gui CSS */
 $ui-primary: #EEEEEE;
 $ui-secondary: #E8E8E8;
 $ui-tertiary: #DDDDDD;
@@ -42,3 +43,56 @@ $extensions-transparent: rgba(111, 207, 151, 0.35);
 $extensions-light: #D4F5E0;
 
 $drop-highlight: #2FA084;
+
+/* CSS Custom Properties (runtime) — enables theming / dark mode */
+:root {
+  --ui-primary: #EEEEEE;
+  --ui-secondary: #E8E8E8;
+  --ui-tertiary: #DDDDDD;
+
+  --ui-modal-overlay: rgba(0, 0, 0, 0.5);
+
+  --ui-white: #FFFFFF;
+  --ui-white-dim: rgba(255, 255, 255, 0.75);
+  --ui-white-transparent: rgba(255, 255, 255, 0.25);
+  --ui-transparent: transparent;
+
+  --ui-black-transparent: rgba(0, 0, 0, 0.1);
+
+  --border-subtle: rgba(0, 0, 0, 0.10);
+  --border-subtler: rgba(0, 0, 0, 0.08);
+
+  --text-primary: #333333;
+  --text-primary-transparent: rgba(51, 51, 51, 0.75);
+
+  --motion-primary: #1F6F5F;
+  --motion-tertiary: #1A5C4F;
+  --motion-transparent: rgba(31, 111, 95, 0.35);
+  --motion-light-transparent: rgba(31, 111, 95, 0.15);
+
+  --red-primary: hsl(20, 100%, 55%);
+  --red-tertiary: hsl(20, 100%, 45%);
+
+  --sound-primary: hsl(300, 53%, 60%);
+  --sound-tertiary: hsl(300, 48%, 50%);
+
+  --control-primary: hsl(38, 100%, 55%);
+
+  --data-primary: hsl(30, 100%, 55%);
+
+  --pen-primary: #6FCF97;
+  --pen-transparent: rgba(111, 207, 151, 0.25);
+
+  --error-primary: hsl(30, 100%, 55%);
+  --error-light: hsl(30, 100%, 70%);
+  --error-transparent: hsla(30, 100%, 55%, 0.25);
+
+  --extensions-primary: #6FCF97;
+  --extensions-tertiary: #5ABF85;
+  --extensions-transparent: rgba(111, 207, 151, 0.35);
+  --extensions-light: #D4F5E0;
+
+  --drop-highlight: #2FA084;
+}
+
+/* Dark theme is now handled via JS-injected styles in menu-bar.jsx */

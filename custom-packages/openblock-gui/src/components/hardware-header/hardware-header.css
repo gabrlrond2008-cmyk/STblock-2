@@ -43,8 +43,8 @@
     border: none;
     border-radius: 6px;
     height: 2rem;
-    background: $motion-primary;
-    color: $ui-white;
+    background: var(--motion-primary);
+    color: var(--ui-white);
     padding: 0.375rem 0.75rem;
     user-select: none;
     cursor: pointer;
@@ -72,11 +72,11 @@
 
 .stage-button {
     display: block;
-    border: 1px solid $ui-tertiary;
+    border: 1px solid var(--ui-tertiary);
     border-radius: $form-radius;
     width: calc(2rem + 2px);
     height: calc(2rem + 2px);
-    background: $ui-white;
+    background: var(--ui-white);
     padding: 0.375rem;
     user-select: none;
     cursor: pointer;

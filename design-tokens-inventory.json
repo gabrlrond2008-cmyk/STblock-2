@@ -1,0 +1,644 @@
+{
+  "meta": {
+    "generated": "2026-06-14",
+    "project": "openblock-desktop — openblock-gui",
+    "purpose": "Complete inventory of all CSS/SCSS design tokens for dark-mode restructuring. Pass this to the designer.",
+    "architecture": "Light values in :root (colors.css), dark values in JS-injected DARK_MODE_CSS (menu-bar.jsx). SCSS vars ($) are compile-time only, CSS custom properties (--) are runtime."
+  },
+
+  "backgrounds": {
+    "description": "Layer backgrounds — dark-to-light hierarchy",
+    "tokens": [
+      {
+        "variable": "--bg-ng-1",
+        "scssVar": null,
+        "light": "#EEEEEE",
+        "dark": "#121212",
+        "alias": "--ui-primary",
+        "description": "Fondo principal más oscuro — body, editor-wrapper, blocks-wrapper, modals",
+        "usage": { "files": 1, "occurrences": 8 },
+        "usedBy": ["menu-bar.jsx (DARK_MODE_CSS rules)"]
+      },
+      {
+        "variable": "--bg-ng-2",
+        "scssVar": null,
+        "light": "#E8E8E8",
+        "dark": "#1f1f1f",
+        "alias": "--ui-secondary",
+        "description": "Fondo secundario — sprite-selector, toolbox, flyout, dropdowns, modal-content",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["menu-bar.jsx (DARK_MODE_CSS rules)"]
+      },
+      {
+        "variable": "--bg-ng-3",
+        "scssVar": null,
+        "light": "#DDDDDD",
+        "dark": "#383838",
+        "alias": "--ui-tertiary",
+        "description": "Fondo terciario — searchBar, signal-bar, blockly backgrounds",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["menu-bar.jsx (DARK_MODE_CSS rules)"]
+      },
+      {
+        "variable": "--ui-primary",
+        "scssVar": "$ui-primary",
+        "light": "#EEEEEE",
+        "dark": "#121212",
+        "description": "ALIAS de --bg-ng-1. Fondo principal del theme.",
+        "usage": { "files": 5, "occurrences": 31 },
+        "usedBy": ["alert.css", "blocks.css", "hardware.css", "menu-bar.jsx", "upload-progress.css"]
+      },
+      {
+        "variable": "--ui-secondary",
+        "scssVar": "$ui-secondary",
+        "light": "#E8E8E8",
+        "dark": "#1f1f1f",
+        "description": "ALIAS de --bg-ng-2. Fondo de paneles laterales.",
+        "usage": { "files": 5, "occurrences": 21 },
+        "usedBy": ["blocks.css", "gui.css", "hardware-console.css", "menu-bar.jsx", "modal.css"]
+      },
+      {
+        "variable": "--ui-tertiary",
+        "scssVar": "$ui-tertiary",
+        "light": "#DDDDDD",
+        "dark": "#383838",
+        "description": "ALIAS de --bg-ng-3. Fondo de searchBar, signal-bar.",
+        "usage": { "files": 7, "occurrences": 15 },
+        "usedBy": ["blocks.css", "connection-modal.css", "gui.css", "hardware-console.css", "menu-bar.jsx", "modal.css"]
+      },
+      {
+        "variable": "--ui-white",
+        "scssVar": "$ui-white",
+        "light": "#FFFFFF",
+        "dark": "#121212",
+        "description": "'Fondo blanco' — tarjetas, inputs, body-wrapper (en dark es negro porque no hay blanco puro)",
+        "usage": { "files": 10, "occurrences": 29 },
+        "usedBy": ["blocks.css", "box.css", "connection-modal.css", "gui.css", "hardware-console.css", "hardware-header.css", "menu-bar.css", "menu-bar.jsx", "modal.css", "stage-header.css", "upload-progress.css"]
+      },
+      {
+        "variable": "--ui-modal-overlay",
+        "scssVar": "$ui-modal-overlay",
+        "light": "rgba(0,0,0,0.5)",
+        "dark": "rgba(0,0,0,0.85)",
+        "description": "Capa semitransparente detrás de modales",
+        "usage": { "files": 3, "occurrences": 3 },
+        "usedBy": ["connection-modal.css", "gui.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--ui-white-dim",
+        "scssVar": "$ui-white-dim",
+        "light": "rgba(255,255,255,0.75)",
+        "dark": "rgba(0,0,0,0.75)",
+        "description": "Blanco tenue — fondos y textos suaves",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["gui.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--ui-white-transparent",
+        "scssVar": "$ui-white-transparent",
+        "light": "rgba(255,255,255,0.25)",
+        "dark": "rgba(0,0,0,0.25)",
+        "description": "Blanco muy tenue — fondos extremadamente suaves",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["gui.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--ui-black-transparent",
+        "scssVar": "$ui-black-transparent",
+        "light": "rgba(0,0,0,0.10)",
+        "dark": "rgba(255,255,255,0.10)",
+        "description": "Sombra/borde negro sutil (se invierte en dark a blanco translúcido)",
+        "usage": { "files": 4, "occurrences": 5 },
+        "usedBy": ["blocks.css", "gui.css", "menu-bar.jsx", "modal.css"]
+      },
+      {
+        "variable": "--ui-transparent",
+        "scssVar": null,
+        "light": "transparent",
+        "dark": "transparent",
+        "description": "Fondo transparente explícito",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["gui.css"]
+      }
+    ]
+  },
+
+  "text": {
+    "description": "Colores de texto — jerarquía de legibilidad",
+    "tokens": [
+      {
+        "variable": "--text-primary",
+        "scssVar": "$text-primary",
+        "light": "#333333",
+        "dark": "#ffffff",
+        "description": "Texto principal — labels, alerts, modals, console",
+        "usage": { "files": 5, "occurrences": 20 },
+        "usedBy": ["alert.css", "connection-modal.css", "hardware-console.css", "menu-bar.jsx", "modal.css"]
+      },
+      {
+        "variable": "--text-primary-transparent",
+        "scssVar": "$text-primary-transparent",
+        "light": "rgba(51,51,51,0.75)",
+        "dark": "rgba(255,255,255,0.75)",
+        "description": "Texto tenue — subtítulos, hint text",
+        "usage": { "files": 3, "occurrences": 3 },
+        "usedBy": ["gui.css", "menu-bar.jsx", "modal.css"]
+      },
+      {
+        "variable": "--cl-fnt-1",
+        "scssVar": null,
+        "light": null,
+        "dark": "#ffffff",
+        "description": "[NUEVA] Texto blanco principal — para dark mode estandarizado",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["menu-bar.jsx (definition only, not yet used in components)"]
+      },
+      {
+        "variable": "--cl-fnt-2",
+        "scssVar": null,
+        "light": null,
+        "dark": "#b0b0b0",
+        "description": "[NUEVA] Texto gris claro secundario — para dark mode estandarizado",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["menu-bar.jsx (definition only, not yet used in components)"]
+      },
+      {
+        "variable": "--message-color",
+        "scssVar": null,
+        "light": "#333333",
+        "dark": null,
+        "description": "Color de texto de mensajes (typography.css)",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["typography.css"]
+      }
+    ]
+  },
+
+  "borders": {
+    "description": "Bordes y separadores — jerarquía de sutileza",
+    "tokens": [
+      {
+        "variable": "--border-subtle",
+        "scssVar": null,
+        "light": "rgba(0,0,0,0.10)",
+        "dark": "rgba(255,255,255,0.08)",
+        "description": "Borde general — gui-wrapper, blocks, inputs, separadores principales",
+        "usage": { "files": 2, "occurrences": 7 },
+        "usedBy": ["blocks.css", "gui.css"]
+      },
+      {
+        "variable": "--border-subtler",
+        "scssVar": null,
+        "light": "rgba(0,0,0,0.08)",
+        "dark": "rgba(255,255,255,0.04)",
+        "description": "Borde más sutil — flyout, toolbox, tabs, search, sprite-items",
+        "usage": { "files": 3, "occurrences": 30 },
+        "usedBy": ["blocks.css", "hardware-console.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--cl-brd-1",
+        "scssVar": null,
+        "light": null,
+        "dark": "var(--motion-primary)",
+        "description": "[NUEVA] Borde verde acento — estandarizado para dark mode",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["menu-bar.jsx (definition only, not yet used in components)"]
+      }
+    ]
+  },
+
+  "blockCategories": {
+    "description": "Colores de categorías de bloques Scratch — cada categoría tiene primary (normal) y tertiary (oscuro/hover)",
+    "tokens": [
+      {
+        "variable": "--motion-primary",
+        "scssVar": "$motion-primary",
+        "light": "#1F6F5F",
+        "dark": "#4fc3a1",
+        "description": "ACENTO PRINCIPAL (verde) — botones, headers, progreso, highlights. Usado 28+ veces en componentes.",
+        "usage": { "files": 10, "occurrences": 31 },
+        "usedBy": ["alert.css", "blocks.css", "connection-modal.css", "gui.css", "hardware-console.css", "hardware-header.css", "menu-bar.css", "menu-bar.jsx", "modal.css", "upload-progress.css"]
+      },
+      {
+        "variable": "--motion-tertiary",
+        "scssVar": "$motion-tertiary",
+        "light": "#1A5C4F",
+        "dark": "#3aa886",
+        "description": "Motion oscuro — hover de botones primarios",
+        "usage": { "files": 4, "occurrences": 5 },
+        "usedBy": ["alert.css", "block-category.css", "connection-modal.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--motion-transparent",
+        "scssVar": "$motion-transparent",
+        "light": "rgba(31,111,95,0.35)",
+        "dark": "rgba(79,195,161,0.35)",
+        "description": "Motion translúcido — sombras y fondos",
+        "usage": { "files": 4, "occurrences": 7 },
+        "usedBy": ["blocks.css", "gui.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--motion-light-transparent",
+        "scssVar": "$motion-light-transparent",
+        "light": "rgba(31,111,95,0.15)",
+        "dark": "rgba(79,195,161,0.15)",
+        "description": "Motion muy suave — fondos extremadamente tenues",
+        "usage": { "files": 3, "occurrences": 3 },
+        "usedBy": ["gui.css", "menu-bar.jsx", "modal.css"]
+      },
+      {
+        "variable": "--sound-primary",
+        "scssVar": "$sound-primary",
+        "light": "hsl(300,53%,60%)",
+        "dark": "#ce93d8",
+        "description": "Categoría Sonido (morado) — bloques y badges",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["blocks.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--sound-tertiary",
+        "scssVar": "$sound-tertiary",
+        "light": "hsl(300,48%,50%)",
+        "dark": "#ab47bc",
+        "description": "Sonido oscuro/hover",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["blocks.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--control-primary",
+        "scssVar": "$control-primary",
+        "light": "hsl(38,100%,55%)",
+        "dark": "#ffb74d",
+        "description": "Categoría Control (naranja)",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["blocks.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--data-primary",
+        "scssVar": "$data-primary",
+        "light": "hsl(30,100%,55%)",
+        "dark": "#ff8a65",
+        "description": "Categoría Datos/Variables (naranja-rojizo)",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["blocks.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--pen-primary",
+        "scssVar": "$pen-primary",
+        "light": "#6FCF97",
+        "dark": "#81c784",
+        "description": "Extensión Lápiz (verde claro)",
+        "usage": { "files": 3, "occurrences": 9 },
+        "usedBy": ["alert.css", "connection-modal.css", "menu-bar.css"]
+      },
+      {
+        "variable": "--pen-transparent",
+        "scssVar": "$pen-transparent",
+        "light": "rgba(111,207,151,0.25)",
+        "dark": "rgba(129,199,132,0.25)",
+        "description": "Lápiz translúcido",
+        "usage": { "files": 3, "occurrences": 4 },
+        "usedBy": ["blocks.css", "menu-bar.jsx"]
+      }
+    ]
+  },
+
+  "errors": {
+    "description": "Colores de error, stop, alerta",
+    "tokens": [
+      {
+        "variable": "--red-primary",
+        "scssVar": "$red-primary",
+        "light": "hsl(20,100%,55%)",
+        "dark": "#ef5350",
+        "description": "Rojo de stop/error — botón rojo, detener ejecución",
+        "usage": { "files": 3, "occurrences": 3 },
+        "usedBy": ["alert.css", "blocks.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--red-tertiary",
+        "scssVar": "$red-tertiary",
+        "light": "hsl(20,100%,45%)",
+        "dark": "#c62828",
+        "description": "Rojo oscuro/hover",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["blocks.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--error-primary",
+        "scssVar": "$error-primary",
+        "light": "hsl(30,100%,55%)",
+        "dark": "#ef5350",
+        "description": "Alerta de error primaria",
+        "usage": { "files": 3, "occurrences": 3 },
+        "usedBy": ["alert.css", "hardware.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--error-light",
+        "scssVar": "$error-light",
+        "light": "hsl(30,100%,70%)",
+        "dark": "#e57373",
+        "description": "Error claro — fondo de alerta",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["alert.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--error-transparent",
+        "scssVar": "$error-transparent",
+        "light": "hsla(30,100%,55%,0.25)",
+        "dark": "rgba(239,83,80,0.25)",
+        "description": "Error translúcido — borde/fondo sutil",
+        "usage": { "files": 3, "occurrences": 3 },
+        "usedBy": ["alert.css", "hardware.css", "menu-bar.jsx"]
+      }
+    ]
+  },
+
+  "extensions": {
+    "description": "Colores de la categoría Extensiones",
+    "tokens": [
+      {
+        "variable": "--extensions-primary",
+        "scssVar": "$extensions-primary",
+        "light": "#6FCF97",
+        "dark": "#81c784",
+        "description": "Color principal de extensiones",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["blocks.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--extensions-tertiary",
+        "scssVar": "$extensions-tertiary",
+        "light": "#5ABF85",
+        "dark": "#66bb6a",
+        "description": "Extensiones oscuro/hover",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["blocks.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--extensions-transparent",
+        "scssVar": "$extensions-transparent",
+        "light": "rgba(111,207,151,0.35)",
+        "dark": "rgba(129,199,132,0.35)",
+        "description": "Extensiones translúcido",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["blocks.css", "menu-bar.jsx"]
+      },
+      {
+        "variable": "--extensions-light",
+        "scssVar": "$extensions-light",
+        "light": "#D4F5E0",
+        "dark": "#2e7d32",
+        "description": "Extensiones claro — fondo suave",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["blocks.css", "menu-bar.jsx"]
+      }
+    ]
+  },
+
+  "special": {
+    "description": "Variables funcionales especiales",
+    "tokens": [
+      {
+        "variable": "--drop-highlight",
+        "scssVar": "$drop-highlight",
+        "light": "#2FA084",
+        "dark": "#4fc3a1",
+        "description": "Color de hover/selección — al pasar mouse o arrastrar bloques",
+        "usage": { "files": 6, "occurrences": 11 },
+        "usedBy": ["alert.css", "blocks.css", "button.css", "connection-modal.css", "menu-bar.css", "menu-bar.jsx"]
+      }
+    ]
+  },
+
+  "typography": {
+    "description": "Variables tipográficas de typography.css — solo tienen valor light, sin dark definido",
+    "tokens": [
+      {
+        "variable": "--message-font-size",
+        "scssVar": null,
+        "light": "13.5px",
+        "dark": null,
+        "description": "Tamaño de fuente para mensajes",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["typography.css"]
+      },
+      {
+        "variable": "--message-line-height",
+        "scssVar": null,
+        "light": "1.6",
+        "dark": null,
+        "description": "Altura de línea para mensajes",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["typography.css"]
+      },
+      {
+        "variable": "--message-font-weight",
+        "scssVar": null,
+        "light": "400",
+        "dark": null,
+        "description": "Grosor de fuente para mensajes",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["typography.css"]
+      },
+      {
+        "variable": null,
+        "scssVar": null,
+        "light": "'Roboto', 'Helvetica Neue', Arial, sans-serif",
+        "dark": "'Roboto', 'Helvetica Neue', Arial, sans-serif",
+        "description": "Font-family del body (definido en typography.css como propiedad directa, no variable)",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["typography.css"]
+      }
+    ]
+  },
+
+  "layout": {
+    "description": "Variables SCSS de espaciado y layout — solo existen como $vars, no como CSS custom properties",
+    "tokens": [
+      {
+        "variable": "$space",
+        "scssVar": "$space",
+        "light": "0.5rem",
+        "dark": "0.5rem",
+        "description": "Unidad base de espaciado — usado 17+ veces en componentes",
+        "usage": { "files": 7, "occurrences": 20 },
+        "usedBy": ["box.css", "gui.css", "hardware.css", "menu-bar.css", "modal.css", "sprite-selector.css", "target-pane.css"]
+      },
+      {
+        "variable": "$menu-bar-height",
+        "scssVar": "$menu-bar-height",
+        "light": "3rem",
+        "dark": "3rem",
+        "description": "Altura de la barra de menú superior",
+        "usage": { "files": 3, "occurrences": 5 },
+        "usedBy": ["gui.css", "menu-bar.css", "stage-header.css"]
+      },
+      {
+        "variable": "$stage-menu-height",
+        "scssVar": "$stage-menu-height",
+        "light": "2.75rem",
+        "dark": "2.75rem",
+        "description": "Altura del menú del escenario",
+        "usage": { "files": 5, "occurrences": 5 },
+        "usedBy": ["stage-header.css", "stage.css", "gui.css", "hardware-header.css"]
+      },
+      {
+        "variable": "$button-radius",
+        "scssVar": "$button-radius",
+        "light": "0.35rem",
+        "dark": "0.35rem",
+        "description": "Radio de borde de botones — usado 9+ veces",
+        "usage": { "files": 7, "occurrences": 10 },
+        "usedBy": ["button.css", "gui.css", "hardware.css", "menu-bar.css", "modal.css", "serial-console.css"]
+      },
+      {
+        "variable": "$form-radius",
+        "scssVar": "$form-radius",
+        "light": "0.35rem",
+        "dark": "0.35rem",
+        "description": "Radio de borde de formularios",
+        "usage": { "files": 2, "occurrences": 2 },
+        "usedBy": ["gui.css", "connection-modal.css"]
+      },
+      {
+        "variable": "$menu-bar-standard-font-size",
+        "scssVar": "$menu-bar-standard-font-size",
+        "light": "0.75rem",
+        "dark": "0.75rem",
+        "description": "Tamaño de fuente estándar en menu-bar",
+        "usage": { "files": 4, "occurrences": 6 },
+        "usedBy": ["menu-bar.css", "gui.css"]
+      },
+      {
+        "variable": "$menu-bar-large-font-size",
+        "scssVar": "$menu-bar-large-font-size",
+        "light": "0.875rem",
+        "dark": "0.875rem",
+        "description": "Tamaño de fuente grande en menu-bar",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["gui.css"]
+      },
+      {
+        "variable": "$button-height",
+        "scssVar": "$button-height",
+        "light": "38px",
+        "dark": "38px",
+        "description": "Altura fija de botones",
+        "usage": { "files": 1, "occurrences": 1 },
+        "usedBy": ["gui.css"]
+      }
+    ]
+  },
+
+  "pinout": {
+    "description": "Variables del modal de pinout STBBoard — definidas dentro de DARK_MODE_CSS bajo html.dark-theme [class*='stbboard-pinout-modal']",
+    "tokens": [
+      {
+        "variable": "--pinout-bg",
+        "scssVar": null,
+        "light": null,
+        "dark": "var(--ui-primary)",
+        "description": "Fondo del modal pinout",
+        "usage": { "files": 1, "occurrences": 4 },
+        "usedBy": ["menu-bar.jsx (DARK_MODE_CSS)"]
+      },
+      {
+        "variable": "--pinout-surface",
+        "scssVar": null,
+        "light": null,
+        "dark": "var(--ui-secondary)",
+        "description": "Superficie de tarjetas dentro del pinout",
+        "usage": { "files": 1, "occurrences": 8 },
+        "usedBy": ["menu-bar.jsx (DARK_MODE_CSS)"]
+      },
+      {
+        "variable": "--pinout-text",
+        "scssVar": null,
+        "light": null,
+        "dark": "var(--text-primary)",
+        "description": "Color de texto en pinout",
+        "usage": { "files": 1, "occurrences": 8 },
+        "usedBy": ["menu-bar.jsx (DARK_MODE_CSS)"]
+      },
+      {
+        "variable": "--pinout-muted",
+        "scssVar": null,
+        "light": null,
+        "dark": "#8b949e",
+        "description": "Texto secundario/muted en pinout",
+        "usage": { "files": 1, "occurrences": 3 },
+        "usedBy": ["menu-bar.jsx (DARK_MODE_CSS)"]
+      },
+      {
+        "variable": "--pinout-border",
+        "scssVar": null,
+        "light": null,
+        "dark": "var(--border-subtler)",
+        "description": "Borde en pinout",
+        "usage": { "files": 1, "occurrences": 7 },
+        "usedBy": ["menu-bar.jsx (DARK_MODE_CSS)"]
+      },
+      {
+        "variable": "--pinout-green",
+        "scssVar": null,
+        "light": null,
+        "dark": "#4fc3a1",
+        "description": "Verde acento para indicadores activos en pinout",
+        "usage": { "files": 1, "occurrences": 3 },
+        "usedBy": ["menu-bar.jsx (DARK_MODE_CSS)"]
+      }
+    ]
+  },
+
+  "blockly": {
+    "description": "Colores específicos de Blockly — definidos en BLOCKLY_THEME_CSS (también JS-inyectado)",
+    "tokens": [
+      {
+        "variable": ".blocklyMainBackground fill",
+        "scssVar": null,
+        "light": "#F9F9F9",
+        "dark": "var(--ui-tertiary)",
+        "description": "Fondo del workspace Blockly",
+        "usage": "BLOCKLY_THEME_CSS"
+      },
+      {
+        "variable": ".blocklySvg background-color",
+        "scssVar": null,
+        "light": "#F9F9F9",
+        "dark": "var(--ui-tertiary)",
+        "description": "Fondo del SVG de Blockly",
+        "usage": "BLOCKLY_THEME_CSS"
+      },
+      {
+        "variable": ".blocklyFlyoutBackground fill",
+        "scssVar": null,
+        "light": "#F9F9F9",
+        "dark": "var(--ui-tertiary)",
+        "description": "Fondo del flyout de bloques",
+        "usage": "BLOCKLY_THEME_CSS"
+      },
+      {
+        "variable": ".blocklyScrollbarHandle fill",
+        "scssVar": null,
+        "light": "#CECDCE",
+        "dark": "#333",
+        "description": "Color del handle de scrollbar Blockly",
+        "usage": "BLOCKLY_THEME_CSS"
+      }
+    ]
+  },
+
+  "recommendations": {
+    "description": "Recomendaciones para el diseñador basadas en el análisis de uso",
+    "items": [
+      "1. Unificar --ui-primary/secondary/tertiary → --bg-ng-1/2/3. Son alias exactos. Eliminar los --ui-* de fondo y migrar todos los componentes a --bg-ng-*.",
+      "2. Migrar --ui-white a --bg-ng-1 en dark mode. En light mode --ui-white es #FFFFFF, en dark es #121212 (igual que --bg-ng-1). Separar concepto 'blanco' de 'fondo más oscuro'.",
+      "3. Estandarizar --border-subtle y --border-subtler: --border-subtle (30 ocurrencias!) es el más usado, pero ambos están fragmentados entre componentes. Definir regla clara: --border-subtle para bordes de contenedores, --border-subtler para bordes internos.",
+      "4. Las nuevas variables --cl-fnt-1/2 y --cl-brd-1 están definidas pero sin uso en componentes. Decidir si reemplazarán a --text-primary y --motion-primary respectivamente.",
+      "5. Las variables de typografía (--message-*) están aisladas en typography.css y no tienen dark variant. Decidir si moverlas al sistema general o mantenerlas separadas.",
+      "6. Las variables de pinout son específicas de un solo modal. Podrían refactorizarse a variables globales si se reusan en otros lugares.",
+      "7. Las variables SCSS ($space, $button-radius, etc.) son compile-time. Si se quiere theming dinámico, deben convertirse a CSS custom properties (--space, --button-radius)."
+    ]
+  }
+}

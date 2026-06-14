@@ -1,6 +1,9 @@
 'use strict';
 
 'use strict';
+Blockly.Constants = Blockly.Constants || {};
+Blockly.Constants.Data = Blockly.Constants.Data || {};
+
 
 
 

@@ -14,7 +14,7 @@
     word-break: break-all;
     white-space: pre-wrap;
     user-select: text;
-    color: $text-primary;
+    color: var(--text-primary);
     font-family: "monospace", Helvetica, Arial, sans-serif;
     font-size: $menu-bar-standard-font-size;
 }
@@ -24,16 +24,18 @@
 }
 
 .pause-button {
-    position: absolute;
-    top: 0;
-    right: 0;
     background: none;
-    height: 34px;
-    width: 34px;
+    height: 28px;
+    width: 28px;
     border: none;
     outline: none;
+    flex-shrink: 0;
     opacity: 0.6;
     transition: opacity 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
 }
 
 .pause-button:hover {
@@ -41,16 +43,18 @@
 }
 
 .clean-button {
-    position: absolute;
-    top: 34px;
-    right: 0;
     background: none;
-    height: 34px;
-    width: 34px;
+    height: 28px;
+    width: 28px;
     border: none;
     outline: none;
+    flex-shrink: 0;
     opacity: 0.6;
     transition: opacity 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
 }
 
 .clean-button:hover {
@@ -58,13 +62,13 @@
 }
 
 .clean-icon {
-    height: 20px;
-    width: 20px;
+    height: 16px;
+    width: 16px;
 }
 
 .pause-icon {
-    height: 20px;
-    width: 20px;
+    height: 16px;
+    width: 16px;
 }
 
 .console-menu-warpper {
@@ -73,36 +77,37 @@
     flex-direction: row;
     align-items: center;
     height: 42px;
-    gap: 0.5rem;
+    gap: 0.35rem;
     padding: 0 0.5rem;
+    border-top: 1px solid var(--border-subtler);
 }
 
 .console-input {
     flex-grow: 1;
     height: 28px;
     border: none;
-    border-bottom: 1px solid $ui-tertiary;
+    border-bottom: 1px solid var(--ui-tertiary);
     background: transparent;
     box-sizing: border-box;
-    color: $text-primary;
+    color: var(--text-primary);
     font-size: $menu-bar-standard-font-size;
     transition: border-color 0.15s;
 }
 
 .console-input:focus {
     outline: none;
-    border-bottom-color: $motion-primary;
+    border-bottom-color: var(--motion-primary);
 }
 
 .console-input::placeholder {
-    color: $text-primary-transparent;
+    color: var(--text-primary-transparent);
 }
 
 .send-button {
     padding: 0.3rem 0.75rem;
     border-radius: 4px;
-    background: $motion-primary;
-    color: $ui-white;
+    background: var(--motion-primary);
+    color: var(--ui-white);
     font-weight: 500;
     font-size: 0.75rem;
     border: none;
@@ -150,8 +155,8 @@
 }
 
 .menu {
-    background-color: $ui-white;
-    color: $text-primary;
+    background-color: var(--ui-white);
+    color: var(--text-primary);
     bottom: 36px;
     min-width: 160px;
     text-align: left;
@@ -172,8 +177,8 @@
 
 .menu select {
     border: none;
-    border-bottom: 1px solid $ui-tertiary;
-    color: $text-primary;
+    border-bottom: 1px solid var(--ui-tertiary);
+    color: var(--text-primary);
     background: transparent;
     font-size: $menu-bar-standard-font-size;
     padding: 0.15rem 0;
@@ -182,5 +187,5 @@
 
 .menu select:focus {
     outline: none;
-    border-bottom-color: $motion-primary;
+    border-bottom-color: var(--motion-primary);
 }

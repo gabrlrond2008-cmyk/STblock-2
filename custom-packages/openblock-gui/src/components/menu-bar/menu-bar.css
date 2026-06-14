@@ -14,8 +14,8 @@
     font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
     font-size: $menu-bar-standard-font-size;
     font-weight: bold;
-    background-color: $motion-primary;
-    color: $ui-white;
+    background-color: var(--motion-primary);
+    color: white;
 }
 
 .main-menu {
@@ -108,7 +108,7 @@
     display: flex;
     padding: 0 0.25rem;
     text-decoration: none;
-    color: $ui-white;
+    color: white;
     user-select: none;
     align-self: center;
     position: relative;
@@ -148,12 +148,12 @@
 }
 
 .feedback-link {
-    color: $motion-primary;
+    color: var(--motion-primary);
     text-decoration: none;
 }
 
 .feedback-button {
-    background-color: $ui-white;
+    background-color: var(--ui-white);
     height: 34px;
 }
 
@@ -173,7 +173,7 @@
 }
 
 .remix-button {
-    background-color: $pen-primary
+    background-color: var(--pen-primary)
 }
 
 .remix-button-icon {
@@ -331,7 +331,73 @@
 }
 
 .mode-toggle-active {
-    background-color: #2FA084;
+    background-color: var(--drop-highlight);
     color: white;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.device-name-wrapper {
+    display: inline-flex;
+    align-items: center;
+}
+
+.pinout-badge {
+    margin-left: 8px;
+    padding: 3px 8px;
+    background: var(--motion-primary);
+    color: white;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+    border: 2px solid white;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    user-select: none;
+}
+
+.pinout-badge:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(0, 68, 0, 0.6);
+}
+
+.pinout-badge-svg {
+    width: 11px;
+    height: 11px;
+}
+
+.save-button-stack {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.inline-file-btn {
+    display: none;
+}
+
+.inline-save-btn {
+    display: none;
+}
+
+.menu-bar-item-icon-white {
+    filter: brightness(0) invert(1);
+}
+
+.menu-bar-item-icon-white-small {
+    filter: brightness(0) invert(1);
+    width: 14px;
+    height: 14px;
+    vertical-align: middle;
+}
+
+.vertical-align-middle {
+    vertical-align: middle;
+}
+
+.tail-save-icon {
+    filter: brightness(0) invert(1);
 }

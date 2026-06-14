@@ -92,13 +92,10 @@ import styles from './menu-bar.css';
 import helpIcon from '../../lib/assets/icon--tutorials.svg';
 // import mystuffIcon from './icon--mystuff.png';
 // import profileIcon from './icon--profile.png';
-import remixIcon from './icon--remix.svg';
 import dropdownCaret from './dropdown-caret.svg';
 import languageIcon from '../../../../../src/branding/stblock-icon.png';
 import aboutIcon from './icon--about.svg';
 import saveIcon from './icon--save.svg';
-// import linkSocketIcon from './icon--link-socket.svg';
-// import communityIcon from './icon--community.svg';
 import wikiIcon from './icon--wiki.svg';
 import fileIcon from './icon--file.svg';
 import editIcon from './icon--edit.svg';
@@ -119,6 +116,522 @@ import settingIcon from './icon--setting.svg';
 import uploadFirmwareIcon from './icon--upload-firmware.svg';
 import saveSvgAsPng from 'openblock-save-svg-as-png';
 import {showAlertWithTimeout} from '../../reducers/alerts';
+
+const BLOCKLY_THEME_CSS = `
+/* Light mode (default) — overrides Blockly baked inline SVG colors */
+.blocklyMainBackground {
+  fill: #F9F9F9 !important;
+}
+.blocklySvg {
+  background-color: #F9F9F9 !important;
+}
+.blocklyFlyoutBackground {
+  fill: #F9F9F9 !important;
+  fill-opacity: 1 !important;
+}
+.blocklyScrollbarHandle {
+  fill: #CECDCE !important;
+}
+.blocklyFlyout .blocklyScrollbarHandle {
+  fill: #CECDCE !important;
+}
+
+/* Dark mode overrides */
+html.dark-theme .blocklyMainBackground {
+  fill: var(--ui-tertiary) !important;
+}
+html.dark-theme .blocklySvg {
+  background-color: var(--ui-tertiary) !important;
+}
+html.dark-theme .blocklyFlyoutBackground {
+  fill: var(--ui-tertiary) !important;
+  fill-opacity: 1 !important;
+}
+html.dark-theme .blocklyScrollbarHandle {
+  fill: #333 !important;
+}
+html.dark-theme .blocklyFlyout .blocklyScrollbarHandle {
+  fill: #333 !important;
+}
+html.dark-theme .blocklyWorkspace {
+  background-color: transparent !important;
+}
+`;
+
+const DARK_MODE_CSS = `
+html.dark-theme {
+  --bg-ng-1: #121212;
+  --bg-ng-2: #1f1f1f;
+  --bg-ng-3: #383838;
+  --ui-primary: #121212;
+  --ui-secondary: #1f1f1f;
+  --ui-tertiary: #383838;
+  --ui-white: #121212;
+  --ui-white-dim: rgba(0, 0, 0, 0.75);
+  --ui-white-transparent: rgba(0, 0, 0, 0.25);
+  --ui-modal-overlay: rgba(0, 0, 0, 0.85);
+  --ui-black-transparent: rgba(255, 255, 255, 0.10);
+  --text-primary: #ffffff;
+  --text-primary-transparent: rgba(255, 255, 255, 0.75);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-subtler: rgba(255, 255, 255, 0.04);
+  --motion-primary: #4fc3a1;
+  --motion-tertiary: #3aa886;
+  --motion-transparent: rgba(79, 195, 161, 0.35);
+  --motion-light-transparent: rgba(79, 195, 161, 0.15);
+  --red-primary: #ef5350;
+  --red-tertiary: #c62828;
+  --sound-primary: #ce93d8;
+  --sound-tertiary: #ab47bc;
+  --control-primary: #ffb74d;
+  --data-primary: #ff8a65;
+  --pen-primary: #81c784;
+  --pen-transparent: rgba(129, 199, 132, 0.25);
+  --error-primary: #ef5350;
+  --error-light: #e57373;
+  --error-transparent: rgba(239, 83, 80, 0.25);
+  --extensions-primary: #81c784;
+  --extensions-tertiary: #66bb6a;
+  --extensions-transparent: rgba(129, 199, 132, 0.35);
+  --extensions-light: #2e7d32;
+  --drop-highlight: #4fc3a1;
+  --cl-fnt-1: #ffffff;
+  --cl-fnt-2: #b0b0b0;
+  --cl-brd-1: var(--motion-primary);
+}
+html.dark-theme body {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme [class*="sprite-selector"] {
+  background: var(--ui-secondary) !important;
+  border-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="sprite-selector-item"] {
+  background: var(--ui-primary) !important;
+  border-color: var(--border-subtler) !important;
+  box-shadow: none !important;
+}
+
+html.dark-theme [class*="sprite-info"] {
+  background: var(--ui-secondary) !important;
+  border-bottom-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="stage-selector"] {
+  background: var(--ui-secondary) !important;
+  border-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="stage-selector"] [class*="header"] {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme .blocklyFlyout {
+  background-color: var(--ui-secondary) !important;
+  border-color: var(--border-subtler) !important;
+}
+
+html.dark-theme .blocklyToolboxDiv {
+  background-color: var(--ui-secondary) !important;
+  border-right-color: var(--border-subtler) !important;
+}
+
+html.dark-theme .blocklyDropDownDiv {
+  background-color: var(--ui-secondary) !important;
+  border-color: var(--border-subtler) !important;
+}
+
+html.dark-theme .blocklyDropDownContent {
+  color: var(--text-primary) !important;
+}
+
+html.dark-theme .blocklyWidgetDiv .go-menu {
+  background-color: var(--ui-secondary) !important;
+  border-color: var(--border-subtler) !important;
+}
+
+html.dark-theme .blocklyWidgetDiv .go-menuitem {
+  color: var(--text-primary) !important;
+}
+
+html.dark-theme .blocklyWidgetDiv .go-menuitem:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark-theme .blocklyWidgetDiv .go-submenu {
+  background-color: var(--ui-secondary) !important;
+  border-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="blocks"] [class*="searchClearBtn"] {
+  color: var(--text-primary) !important;
+  background-color: var(--ui-tertiary) !important;
+}
+
+html.dark-theme [class*="blocks"] [class*="loadingOverlay"] {
+  background-color: rgba(10, 10, 10, 0.85) !important;
+}
+
+html.dark-theme [class*="gui"] [class*="tab"] {
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="gui"] [class*="tab-list"] {
+  border-bottom-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="gui"] [class*="tabs"] {
+  border-left-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="modal-content"] {
+  background-color: var(--ui-secondary) !important;
+}
+
+html.dark-theme [class*="alert"] {
+  background-color: var(--ui-primary) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+html.dark-theme [class*="alert"] [class*="alert-title"] {
+  color: var(--text-primary) !important;
+}
+
+html.dark-theme [class*="alert"] [class*="alert-message"] {
+  color: var(--text-primary) !important;
+}
+
+html.dark-theme [class*="alert"] [class*="alert-connection-button"] {
+  background-color: var(--motion-primary) !important;
+}
+
+html.dark-theme [class*="library-item"] {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme [class*="card"] [class*="step-image"] {
+  background-color: var(--ui-primary) !important;
+  border-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="prompt"],
+html.dark-theme [class*="question"],
+html.dark-theme [class*="slider-prompt"] {
+  background-color: var(--ui-secondary) !important;
+}
+
+html.dark-theme [class*="prompt"] [class*="button-row"] button,
+html.dark-theme [class*="custom-procedures"] [class*="button-row"] button,
+html.dark-theme [class*="record-modal"] [class*="button-row"] button,
+html.dark-theme [class*="crash-message"] [class*="reloadButton"] {
+  background-color: var(--ui-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+html.dark-theme [class*="custom-procedures"] [class*="option-card"] {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme [class*="selector"] {
+  background-color: var(--ui-secondary) !important;
+}
+
+html.dark-theme [class*="asset-panel"] {
+  background-color: var(--ui-secondary) !important;
+}
+
+html.dark-theme [class*="sound-editor"] [class*="button"] {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme [class*="sound-editor"] [class*="waveform-container"] {
+  background-color: rgba(206, 147, 216, 0.08) !important;
+}
+
+html.dark-theme [class*="connection-modal"] [class*="signal-bar"] {
+  background-color: var(--ui-tertiary) !important;
+}
+
+html.dark-theme [class*="connection-modal"] input::after {
+  background-color: var(--ui-primary) !important;
+  border-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="connection-modal"] button:hover {
+  background-color: var(--motion-tertiary) !important;
+}
+
+html.dark-theme [class*="menu-bar"] [class*="pinout-badge"] {
+  background-color: var(--motion-primary) !important;
+  border-color: white !important;
+}
+
+html.dark-theme [class*="stage"] [class*="green-flag-overlay"] {
+  background-color: rgba(0, 0, 0, 0.6) !important;
+}
+
+html.dark-theme [class*="stage"] [class*="green-flag-overlay-wrapper"] {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+html.dark-theme [class*="context-menu"] {
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.4) !important;
+}
+
+html.dark-theme [class*="hardware-console"] [class*="console-menu-warpper"] {
+  border-top-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="hardware-console"] [class*="menu"] {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+html.dark-theme [class*="monitor"] {
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark-theme [class*="monitor"] [class*="input-wrapper"] {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark-theme [class*="library"] [class*="extra-control-button"] {
+  border-color: rgba(79, 195, 161, 0.18) !important;
+  background-color: rgba(79, 195, 161, 0.1) !important;
+  color: var(--motion-primary) !important;
+}
+
+html.dark-theme [class*="telemetry-modal"] [class*="radio-buttons"] label {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme [class*="telemetry-modal"] input[type="radio"] {
+  border-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] {
+  --pinout-bg: var(--ui-primary);
+  --pinout-surface: var(--ui-secondary);
+  --pinout-text: var(--text-primary);
+  --pinout-muted: #8b949e;
+  --pinout-border: var(--border-subtler);
+  --pinout-green: #4fc3a1;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="overlay"] {
+  background-color: rgba(0, 0, 0, 0.7) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="modal"] {
+  background-color: var(--pinout-bg) !important;
+  color: var(--pinout-text) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="header"] {
+  background-color: var(--pinout-surface) !important;
+  border-bottom-color: var(--pinout-border) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="body"] {
+  background-color: var(--pinout-bg) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="footer"] {
+  background-color: var(--pinout-surface) !important;
+  border-top-color: var(--pinout-border) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] span,
+html.dark-theme [class*="stbboard-pinout-modal"] div:not([class*="svg"]):not([class*="overlay"]) {
+  color: var(--pinout-text) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="pin-info"] {
+  background-color: var(--pinout-surface) !important;
+  color: var(--pinout-text) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="legend"] {
+  background-color: var(--pinout-surface) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="search"] input {
+  background-color: var(--pinout-surface) !important;
+  border-color: var(--pinout-border) !important;
+  color: var(--pinout-text) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="badge"] {
+  background-color: var(--pinout-surface) !important;
+  color: var(--pinout-text) !important;
+  border-color: var(--pinout-border) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="grid"] {
+  background-color: var(--pinout-bg) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="cell"] {
+  background-color: var(--pinout-surface) !important;
+  border-color: var(--pinout-border) !important;
+  color: var(--pinout-text) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="pin-active"] {
+  background-color: rgba(79, 195, 161, 0.2) !important;
+  border-color: var(--pinout-green) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="tag-green"] {
+  background-color: rgba(79, 195, 161, 0.15) !important;
+  color: var(--pinout-green) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="tag-red"] {
+  background-color: rgba(239, 83, 80, 0.15) !important;
+  color: #ef5350 !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="tag-yellow"] {
+  background-color: rgba(255, 183, 77, 0.15) !important;
+  color: #ffb74d !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="error-msg"] {
+  background-color: rgba(239, 83, 80, 0.1) !important;
+  border-color: rgba(239, 83, 80, 0.3) !important;
+  color: #ef5350 !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="version"] {
+  color: var(--pinout-muted) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="divider"] {
+  border-color: var(--pinout-border) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="close"] {
+  color: var(--pinout-muted) !important;
+}
+
+html.dark-theme [class*="stbboard-pinout-modal"] [class*="close"]:hover {
+  color: var(--pinout-text) !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark-theme [class*="menu-bar"] input[class*="title-field"] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: var(--text-primary) !important;
+}
+
+html.dark-theme [class*="filter"] {
+  background-color: var(--ui-secondary) !important;
+}
+
+html.dark-theme .questionWidget {
+  background-color: var(--ui-secondary) !important;
+  color: var(--text-primary) !important;
+}
+
+html.dark-theme [class*="outlined-button"]:hover {
+  background-color: var(--drop-highlight) !important;
+  color: white !important;
+}
+
+html.dark-theme [class*="tab-panel"] {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme [class*="editor-wrapper"] {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme [class*="editor-wrapper"] > div {
+  background-color: var(--bg-ng-1) !important;
+}
+
+html.dark-theme [class*="blocks-wrapper"] {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme [class*="blocks"] [class*="searchBar"] {
+  background-color: var(--ui-tertiary) !important;
+  border-bottom-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="blocks"] [class*="searchInput"] {
+  background-color: var(--ui-primary) !important;
+  border-color: var(--border-subtler) !important;
+  color: var(--text-primary) !important;
+}
+
+html.dark-theme [class*="stage-header-wrapper-overlay"] {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme [class*="hardware-header-wrapper"] {
+  background-color: transparent !important;
+}
+
+html.dark-theme [class*="hardware-wrapper"] {
+  background-color: var(--bg-ng-1) !important;
+}
+
+html.dark-theme [class*="code-editor-wrapper"] {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme [class*="hardware-console-wrapper"] {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme [class*="hardware-console-wrapper"] > div {
+  background-color: var(--bg-ng-1) !important;
+}
+
+html.dark-theme [class*="console-array"] {
+  background-color: var(--ui-primary) !important;
+}
+
+html.dark-theme [class*="console-menu-warpper"] {
+  border-top-color: var(--border-subtler) !important;
+}
+
+html.dark-theme [class*="library-scroll-grid"] {
+  background-color: var(--bg-ng-1) !important;
+}
+
+html.dark-theme [class*="library"] [class*="filter-bar"] {
+  background-color: var(--bg-ng-1) !important;
+}
+
+html.dark-theme [class*="connection-modal"] [class*="bottom-area"] {
+  background-color: var(--bg-ng-1) !important;
+}
+
+html.dark-theme [class*="connection-modal"] [class*="body-head-area"] {
+  background-color: var(--bg-ng-1) !important;
+}
+
+html.dark-theme [class*="gui"] [class*="tab"] {
+  background-color: var(--ui-secondary) !important;
+}
+html.dark-theme [class*="gui"] [class*="tab"].is-selected {
+  background-color: var(--ui-primary) !important;
+  border-bottom-color: var(--ui-primary) !important;
+}
+
+html.dark-theme, html.dark-theme * {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+html.dark-theme [class*="watermark"] {
+  display: none !important;
+}
+`;
 
 const ariaMessages = defineMessages({
     language: {
@@ -213,6 +726,7 @@ AboutButton.propTypes = {
 class MenuBar extends React.Component {
     shouldComponentUpdate (nextProps, nextState) {
         return this.state.isOverflow !== nextState.isOverflow ||
+            this.state.darkMode !== nextState.darkMode ||
             this.props.isShowingProject !== nextProps.isShowingProject ||
             this.props.isUpdating !== nextProps.isUpdating ||
             this.props.vm !== nextProps.vm ||
@@ -249,7 +763,6 @@ class MenuBar extends React.Component {
             'handleLanguageMouseUp',
             'handleRestoreOption',
             'getSaveToComputerHandler',
-            'restoreOptionMessage',
             'handleConnectionMouseUp',
 
             'handleSelectDeviceMouseUp',
@@ -259,18 +772,43 @@ class MenuBar extends React.Component {
             'handleTailSave',
             'handleWindowsResize',
 
+            'handlePeripheralDisconnected',
             'handlePeripheralWaiting',
-            'handlePeripheralReconnected'
+            'handlePeripheralReconnected',
+            'handlePeripheralConnected',
+            'checkConnection',
+            'handleDarkModeToggle'
         ]);
+        let initialDarkMode = localStorage.getItem('darkMode');
+        if (initialDarkMode === null) {
+            initialDarkMode = false;
+            localStorage.setItem('darkMode', 'false');
+        } else {
+            initialDarkMode = initialDarkMode === 'true';
+        }
         this.state = {
-            isOverflow: false
+            isOverflow: false,
+            darkMode: initialDarkMode
         };
     }
     componentDidMount () {
         document.addEventListener('keydown', this.handleKeyPress);
-        this.props.vm.on('PERIPHERAL_DISCONNECTED', this.props.onDisconnect);
-        this.props.vm.on('PERIPHERAL_WAITING', this.handlePeripheralWaiting);
-        this.props.vm.on('PERIPHERAL_RECONNECTED', this.handlePeripheralReconnected);
+        this.injectBlocklyThemeStyles();
+        if (this.state.darkMode) {
+            document.documentElement.classList.add('dark-theme');
+            this.injectDarkModeStyles();
+        }
+        const vm = this.props.vm;
+        vm.on('PERIPHERAL_DISCONNECTED', this.handlePeripheralDisconnected);
+        vm.on('PERIPHERAL_WAITING', this.handlePeripheralWaiting);
+        vm.on('PERIPHERAL_RECONNECTED', this.handlePeripheralReconnected);
+        vm.on('PERIPHERAL_CONNECTED', this.handlePeripheralConnected);
+        vm.on('PERIPHERAL_CONNECTION_LOST_ERROR', this.handlePeripheralDisconnected);
+        if (vm.runtime) {
+            vm.runtime.on('PERIPHERAL_WAITING', this.handlePeripheralWaiting);
+            vm.runtime.on('PERIPHERAL_RECONNECTED', this.handlePeripheralReconnected);
+        }
+        this._connectionCheckInterval = setInterval(() => this.checkConnection(), 3000);
         window.addEventListener('resize', this.handleWindowsResize);
     }
     componentDidUpdate (prevProps) {
@@ -281,9 +819,19 @@ class MenuBar extends React.Component {
     }
     componentWillUnmount () {
         document.removeEventListener('keydown', this.handleKeyPress);
-        this.props.vm.removeListener('PERIPHERAL_DISCONNECTED', this.props.onDisconnect);
-        this.props.vm.removeListener('PERIPHERAL_WAITING', this.handlePeripheralWaiting);
-        this.props.vm.removeListener('PERIPHERAL_RECONNECTED', this.handlePeripheralReconnected);
+        const vm = this.props.vm;
+        vm.removeListener('PERIPHERAL_DISCONNECTED', this.handlePeripheralDisconnected);
+        vm.removeListener('PERIPHERAL_WAITING', this.handlePeripheralWaiting);
+        vm.removeListener('PERIPHERAL_RECONNECTED', this.handlePeripheralReconnected);
+        vm.removeListener('PERIPHERAL_CONNECTED', this.handlePeripheralConnected);
+        vm.removeListener('PERIPHERAL_CONNECTION_LOST_ERROR', this.handlePeripheralDisconnected);
+        if (vm.runtime) {
+            vm.runtime.removeListener('PERIPHERAL_WAITING', this.handlePeripheralWaiting);
+            vm.runtime.removeListener('PERIPHERAL_RECONNECTED', this.handlePeripheralReconnected);
+        }
+        if (this._connectionCheckInterval) {
+            clearInterval(this._connectionCheckInterval);
+        }
         window.removeEventListener('resize', this.handleWindowsResize);
     }
     handleWindowsResize () {
@@ -446,11 +994,32 @@ class MenuBar extends React.Component {
             this.props.onOpenDeviceLibrary();
         }
     }
+    handlePeripheralDisconnected () {
+        this.props.onDisconnect();
+    }
     handlePeripheralWaiting () {
         this.props.onSetWaitingReconnect(true);
     }
     handlePeripheralReconnected () {
         this.props.onSetWaitingReconnect(false);
+    }
+    handlePeripheralConnected () {
+        this.props.onSetWaitingReconnect(false);
+    }
+    checkConnection () {
+        const deviceId = this.props.deviceId;
+        if (!deviceId) return;
+        if (!this.props.peripheralName) return;
+        try {
+            const isConnected = this.props.vm.runtime.getPeripheralIsConnected(deviceId);
+            if (!isConnected && !this.props.isWaitingReconnect) {
+                this.props.onSetWaitingReconnect(true);
+            } else if (isConnected && this.props.isWaitingReconnect) {
+                this.props.onSetWaitingReconnect(false);
+            }
+        } catch (e) {
+            // ignore
+        }
     }
     handleSelectDeviceMouseUp () {
         const blocklyBlockCanvas = document.querySelector('.blocklyWorkspace .blocklyBlockCanvas');
@@ -500,6 +1069,36 @@ class MenuBar extends React.Component {
         if (readyClearCache) {
             this.props.onClickClearCache();
         }
+    }
+    handleDarkModeToggle () {
+        const newDarkMode = !this.state.darkMode;
+        this.setState({darkMode: newDarkMode});
+        localStorage.setItem('darkMode', newDarkMode);
+        if (newDarkMode) {
+            document.documentElement.classList.add('dark-theme');
+            this.injectDarkModeStyles();
+        } else {
+            document.documentElement.classList.remove('dark-theme');
+            this.removeDarkModeStyles();
+        }
+    }
+    injectBlocklyThemeStyles () {
+        if (document.getElementById('blockly-theme-colours')) return;
+        const style = document.createElement('style');
+        style.id = 'blockly-theme-colours';
+        style.textContent = BLOCKLY_THEME_CSS;
+        document.head.appendChild(style);
+    }
+    injectDarkModeStyles () {
+        if (document.getElementById('dark-mode-overrides')) return;
+        const style = document.createElement('style');
+        style.id = 'dark-mode-overrides';
+        style.textContent = DARK_MODE_CSS;
+        document.head.appendChild(style);
+    }
+    removeDarkModeStyles () {
+        const style = document.getElementById('dark-mode-overrides');
+        if (style) style.remove();
     }
     handleTailSave (downloadProjectCallback) {
         // Try to silently overwrite the existing file (Save behavior).
@@ -590,13 +1189,6 @@ class MenuBar extends React.Component {
                 id="gui.menuBar.saveAsCopy"
             />
         );
-        const remixMessage = (
-            <FormattedMessage
-                defaultMessage="Remix"
-                description="Menu bar item for remixing"
-                id="gui.menuBar.remix"
-            />
-        );
         const newProjectMessage = (
             <FormattedMessage
                 defaultMessage="New"
@@ -625,20 +1217,7 @@ class MenuBar extends React.Component {
                 id="gui.menuBar.clearCacheAndRestart"
             />
         );
-        // eslint-disable-next-line no-unused-vars
-        const remixButton = (
-            <Button
-                className={classNames(
-                    styles.menuBarButton,
-                    styles.remixButton
-                )}
-                iconClassName={styles.remixButtonIcon}
-                iconSrc={remixIcon}
-                onClick={this.handleClickRemix}
-            >
-                {remixMessage}
-            </Button>
-        );
+
         // Show the About button only if we have a handler for it (like in the desktop app)
         const aboutButton = this.buildAboutMenu(this.props.onClickAbout);
         return (
@@ -713,43 +1292,18 @@ class MenuBar extends React.Component {
                         />
                         {
                             this.props.deviceName ? (
-                                <span style={{display: 'inline-flex', alignItems: 'center'}}>
+                                <span className={styles.deviceNameWrapper}>
                                     {this.props.deviceName}
                                     {this.props.deviceId === 'stbBoardV2' && (
                                         <div
-                                            className="pinout-badge"
+                                            className={styles.pinoutBadge}
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 window.dispatchEvent(new CustomEvent('show-stbboard-pinout'));
                                             }}
                                             title="Ver mapa de pines interactivo de STBoard V2"
-                                            style={{
-                                                marginLeft: '8px',
-                                                padding: '3px 8px',
-                                                background: '#004400',
-                                                color: '#fff',
-                                                borderRadius: '12px',
-                                                fontSize: '11px',
-                                                fontWeight: 'bold',
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                gap: '4px',
-                                                cursor: 'pointer',
-                                                boxShadow: '0 0 10px rgba(0, 68, 0, 0.4)',
-                                                border: '2px solid #ffffff',
-                                                transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                                                userSelect: 'none'
-                                            }}
-                                            onMouseEnter={(e) => {
-                                                e.currentTarget.style.transform = 'scale(1.05)';
-                                                e.currentTarget.style.boxShadow = '0 0 15px rgba(0, 68, 0, 0.6)';
-                                            }}
-                                            onMouseLeave={(e) => {
-                                                e.currentTarget.style.transform = 'scale(1)';
-                                                e.currentTarget.style.boxShadow = '0 0 10px rgba(0, 68, 0, 0.4)';
-                                            }}
                                         >
-                                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                            <svg viewBox="0 0 24 24" className={styles.pinoutBadgeSvg} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                                                 <circle cx="12" cy="12" r="10"></circle>
                                                 <line x1="12" y1="16" x2="12" y2="12"></line>
                                                 <line x1="12" y1="8" x2="12.01" y2="8"></line>
@@ -783,20 +1337,12 @@ class MenuBar extends React.Component {
                             />
                         ) : (
                             <img
-                                className={styles.disconnectedIcon}
+                                className={styles.unconnectedIcon}
                                 src={disconnectedIcon}
                             />
                         )}
                     </div>
                     <Divider className={classNames(styles.divider)} />
-                    {/* <div
-                        className={classNames(styles.menuBarItem)}
-                    >
-                        <img
-                            className={classNames(styles.linkSocketIcon)}
-                            src={linkSocketIcon}
-                        />
-                    </div>*/}
                 </div>
                 {this.state.isOverflow ? null :
                     (<div className={styles.fileMenu}>
@@ -821,50 +1367,35 @@ class MenuBar extends React.Component {
                             />
                         ) : null)}
                         {(this.props.canManageFiles) && (
-                            <div style={{display: 'flex', gap: '5px', alignItems: 'center'}}>
+                            <div className={styles.saveButtonStack}>
                                 <div
-                                    className={classNames(styles.menuBarItem, styles.hoverable)}
+                                    className={classNames(styles.menuBarItem, styles.hoverable, styles.inlineFileBtn)}
                                     onClick={this.props.onStartSelectingFileUpload}
                                     title="Cargar Proyecto de tu PC"
-                                    style={{ display: 'none' }}
                                 >
                                     <img
-                                        className={styles.fileIcon}
+                                        className={classNames(styles.fileIcon, styles.menuBarItemIconWhite)}
                                         src={fileIcon}
-                                        style={{ filter: 'brightness(0) invert(1)' }}
                                     />
                                     <span style={{fontWeight: 'bold', marginLeft: '5px', color: '#fff', fontSize: '12px'}}>Cargar .sb3</span>
                                 </div>
                                 <SB3Downloader>{(className, downloadProjectCallback) => (
                                     <div
-                                        className={classNames(styles.menuBarItem, styles.hoverable)}
+                                        className={classNames(styles.menuBarItem, styles.hoverable, styles.inlineSaveBtn)}
                                         onClick={this.getSaveToComputerHandler(downloadProjectCallback)}
                                         title="Descargar Proyecto a tu PC"
-                                        style={{ display: 'none' }}
                                     >
                                         <img
-                                            className={styles.saveIcon}
+                                            className={classNames(styles.saveIcon, styles.menuBarItemIconWhiteSmall)}
                                             src={saveIcon}
-                                            style={{ filter: 'brightness(0) invert(1)', width: '14px', height: '14px', verticalAlign: 'middle' }}
                                         />
-                                        <span style={{marginLeft: '6px', verticalAlign: 'middle'}}>Descargar .sb3</span>
+                                        <span className={styles.verticalAlignMiddle}>Descargar .sb3</span>
                                     </div>
                                 )}</SB3Downloader>
                             </div>
                         )}
                     </div>)}
                 <div className={styles.tailMenu}>
-                    {/* <div
-                        aria-label={this.props.intl.formatMessage(ariaMessages.community)}
-                        className={classNames(styles.menuBarItem, styles.hoverable)}
-                        onClick={this.handleClickOpenCommunity}
-                    >
-                        <img
-                            className={styles.communityIcon}
-                            src={communityIcon}
-                        />
-                        {this.state.isOverflow ? null : <FormattedMessage {...ariaMessages.community} />}
-                    </div>*/}
                     <SB3Downloader>{(className, downloadProjectCallback) => (
                         <div
                             aria-label="Guardar proyecto"
@@ -873,9 +1404,8 @@ class MenuBar extends React.Component {
                             title="Guardar proyecto en tu computadora"
                         >
                             <img
-                                className={styles.saveIcon}
+                                className={classNames(styles.saveIcon, styles.tailSaveIcon)}
                                 src={saveIcon}
-                                style={{ filter: 'brightness(0) invert(1)' }}
                             />
                         </div>
                     )}</SB3Downloader>
@@ -929,6 +1459,33 @@ class MenuBar extends React.Component {
                                         onClick={this.props.onClickInstallDriver}
                                     >
                                         {installDriver}
+                                    </MenuItem>
+                                </MenuSection>
+                                <MenuSection>
+                                    <MenuItem isRtl={this.props.isRtl}>
+                                        <div
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                width: '100%',
+                                                gap: '12px'
+                                            }}
+                                        >
+                                            <span style={{fontSize: '0.85rem', whiteSpace: 'nowrap'}}>
+                                                Modo Oscuro
+                                            </span>
+                                            <Switch
+                                                onChange={this.handleDarkModeToggle}
+                                                checked={this.state.darkMode}
+                                                onColor="#4fc3a1"
+                                                offColor="#888"
+                                                uncheckedIcon={false}
+                                                checkedIcon={false}
+                                                height={20}
+                                                width={40}
+                                            />
+                                        </div>
                                     </MenuItem>
                                 </MenuSection>
                                 <MenuSection>
@@ -1119,6 +1676,7 @@ const mapDispatchToProps = dispatch => ({
     onOpenUploadProgress: () => dispatch(openUploadProgress()),
     onDisconnect: () => {
         dispatch(setRealtimeConnection(false));
+        dispatch(setWaitingReconnect(true));
     },
     onFullDisconnect: () => {
         dispatch(clearConnectionModalPeripheralName());

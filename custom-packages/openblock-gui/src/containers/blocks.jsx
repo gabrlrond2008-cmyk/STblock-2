@@ -4,7 +4,6 @@ import defaultsDeep from 'lodash.defaultsdeep';
 import makeToolboxXML from '../lib/make-toolbox-xml';
 import PropTypes from 'prop-types';
 import React from 'react';
-import ReactDOM from 'react-dom';
 import VMScratchBlocks from '../lib/blocks';
 import VM from 'openblock-vm';
 import MessageBoxType from '../lib/message-box.js';
@@ -12,7 +11,7 @@ import MessageBoxType from '../lib/message-box.js';
 import log from '../lib/log.js';
 import Prompt from './prompt.jsx';
 import BlocksComponent from '../components/blocks/blocks.jsx';
-import StrictFlyout from '../components/blocks/StrictFlyout.jsx';
+import blocksStyles from '../components/blocks/blocks.css';
 import ExtensionLibrary from './extension-library.jsx';
 import DeviceLibrary from './device-library.jsx';
 import extensionData from '../lib/libraries/extensions/index.jsx';
@@ -40,7 +39,7 @@ import {setBaudrate} from '../reducers/hardware-console';
 
 import {
     activateTab,
-    SOUNDS_TAB_INDEX
+    BLOCKS_TAB_INDEX
 } from '../reducers/editor-tab';
 
 // Strip block contents from a <category> XML string, keeping only the header attributes.
@@ -145,8 +144,7 @@ class Blocks extends React.Component {
         this._lazyCategoryInfos = {};
         this._selectedCategoryId = null;
 
-        // Fase C: parsed XML DOM cache (unused after fix C46 — pass strings to updateToolbox)
-        this._parsedXmlCache = {};
+        // parsed XML DOM cache for search, invalidated when toolbox XML changes
 
         // Search debounce + cache
         this._debouncedSearch = debounce(this._filterToolboxForSearch, 200);
@@ -161,6 +159,7 @@ class Blocks extends React.Component {
         this.ScratchBlocks.ScratchMsgs.setLocale(this.props.locale);
 
         const workspaceConfig = defaultsDeep({},
+            {colours: Blocks.getThemeColours()},
             Blocks.defaultOptions,
             this.props.options,
             {rtl: this.props.isRtl, toolbox: this.props.toolboxXML}
@@ -555,40 +554,33 @@ class Blocks extends React.Component {
             .getWorkspace();
         this.flyoutWorkspace.addChangeListener(this.props.vm.flyoutBlockListener);
         this.flyoutWorkspace.addChangeListener(this.props.vm.monitorBlockListener);
-        this.props.vm.addListener('SCRIPT_GLOW_ON', this.onScriptGlowOn);
-        this.props.vm.addListener('SCRIPT_GLOW_OFF', this.onScriptGlowOff);
-        this.props.vm.addListener('BLOCK_GLOW_ON', this.onBlockGlowOn);
-        this.props.vm.addListener('BLOCK_GLOW_OFF', this.onBlockGlowOff);
-        this.props.vm.addListener('VISUAL_REPORT', this.onVisualReport);
-        this.props.vm.addListener('workspaceUpdate', this.onWorkspaceUpdate);
-        this.props.vm.addListener('targetsUpdate', this.onTargetsUpdate);
-        this.props.vm.addListener('SCRATCH_EXTENSION_ADDED', this.handleScratchExtensionAdded);
-        this.props.vm.addListener('SCRATCH_EXTENSION_REMOVED', this.handleScratchExtensionRemoved);
-        this.props.vm.addListener('DEVICE_EXTENSION_ADDED', this.handleDeviceExtensionAdded);
-        this.props.vm.addListener('DEVICE_EXTENSION_REMOVED', this.handleDeviceExtensionRemoved);
-        this.props.vm.addListener('BLOCKSINFO_UPDATE', this.handleBlocksInfoUpdate);
-        this.props.vm.addListener('PERIPHERAL_CONNECTED', this.handleStatusButtonUpdate);
-        this.props.vm.addListener('PERIPHERAL_DISCONNECTED', this.handleStatusButtonUpdate);
-        this.props.vm.addListener('CODE_NEED_UPDATE', this.onCodeNeedUpdate);
-        this.props.vm.addListener('TOOLBOX_UPLOAD_FINISH', this.handleToolboxUploadFinish);
+
+        const events = [
+            ['SCRIPT_GLOW_ON', this.onScriptGlowOn],
+            ['SCRIPT_GLOW_OFF', this.onScriptGlowOff],
+            ['BLOCK_GLOW_ON', this.onBlockGlowOn],
+            ['BLOCK_GLOW_OFF', this.onBlockGlowOff],
+            ['VISUAL_REPORT', this.onVisualReport],
+            ['workspaceUpdate', this.onWorkspaceUpdate],
+            ['targetsUpdate', this.onTargetsUpdate],
+            ['SCRATCH_EXTENSION_ADDED', this.handleScratchExtensionAdded],
+            ['SCRATCH_EXTENSION_REMOVED', this.handleScratchExtensionRemoved],
+            ['DEVICE_EXTENSION_ADDED', this.handleDeviceExtensionAdded],
+            ['DEVICE_EXTENSION_REMOVED', this.handleDeviceExtensionRemoved],
+            ['BLOCKSINFO_UPDATE', this.handleBlocksInfoUpdate],
+            ['PERIPHERAL_CONNECTED', this.handleStatusButtonUpdate],
+            ['PERIPHERAL_DISCONNECTED', this.handleStatusButtonUpdate],
+            ['CODE_NEED_UPDATE', this.onCodeNeedUpdate],
+            ['TOOLBOX_UPLOAD_FINISH', this.handleToolboxUploadFinish]
+        ];
+        this._vmEventListeners = events;
+        events.forEach(([event, handler]) => this.props.vm.addListener(event, handler));
     }
     detachVM () {
-        this.props.vm.removeListener('SCRIPT_GLOW_ON', this.onScriptGlowOn);
-        this.props.vm.removeListener('SCRIPT_GLOW_OFF', this.onScriptGlowOff);
-        this.props.vm.removeListener('BLOCK_GLOW_ON', this.onBlockGlowOn);
-        this.props.vm.removeListener('BLOCK_GLOW_OFF', this.onBlockGlowOff);
-        this.props.vm.removeListener('VISUAL_REPORT', this.onVisualReport);
-        this.props.vm.removeListener('workspaceUpdate', this.onWorkspaceUpdate);
-        this.props.vm.removeListener('targetsUpdate', this.onTargetsUpdate);
-        this.props.vm.removeListener('SCRATCH_EXTENSION_ADDED', this.handleScratchExtensionAdded);
-        this.props.vm.removeListener('SCRATCH_EXTENSION_REMOVED', this.handleScratchExtensionRemoved);
-        this.props.vm.removeListener('DEVICE_EXTENSION_ADDED', this.handleDeviceExtensionAdded);
-        this.props.vm.removeListener('DEVICE_EXTENSION_REMOVED', this.handleDeviceExtensionRemoved);
-        this.props.vm.removeListener('BLOCKSINFO_UPDATE', this.handleBlocksInfoUpdate);
-        this.props.vm.removeListener('PERIPHERAL_CONNECTED', this.handleStatusButtonUpdate);
-        this.props.vm.removeListener('PERIPHERAL_DISCONNECTED', this.handleStatusButtonUpdate);
-        this.props.vm.removeListener('CODE_NEED_UPDATE', this.onCodeNeedUpdate);
-        this.props.vm.removeListener('TOOLBOX_UPLOAD_FINISH', this.handleToolboxUploadFinish);
+        if (this._vmEventListeners) {
+            this._vmEventListeners.forEach(([event, handler]) =>
+                this.props.vm.removeListener(event, handler));
+        }
     }
 
     updateToolboxBlockValue (id, value) {
@@ -772,22 +764,7 @@ class Blocks extends React.Component {
         }
         this.workspace.addChangeListener(this.props.vm.blockListener);
 
-        setTimeout(() => {
-            if (this.workspace) {
-                this.workspace.getAllBlocks(false).forEach(b => {
-                    var cached = this._blockColourCache && this._blockColourCache[b.type];
-                    if (cached && (cached.colour !== undefined || cached.colourSecondary !== undefined)) {
-                        b.setColour(
-                            cached.colour !== undefined ? cached.colour : b.colour_,
-                            cached.colourSecondary,
-                            cached.colourTertiary
-                        );
-                    } else if (b.rendered) {
-                        b.updateColour();
-                    }
-                });
-            }
-        }, 100);
+        setTimeout(() => { this._restoreBlockColours(); }, 100);
 
         if (this.props.vm.editingTarget && this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id]) {
             const {scrollX, scrollY, scale} = this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id];
@@ -813,6 +790,24 @@ class Blocks extends React.Component {
             }, 0);
         }
     }
+    _restoreBlockColours () {
+        if (!this.workspace) return;
+        const blockColourCache = this._blockColourCache;
+        if (!blockColourCache) return;
+        this.workspace.getAllBlocks(false).forEach(b => {
+            var cached = blockColourCache[b.type];
+            if (cached && (cached.colour !== undefined || cached.colourSecondary !== undefined)) {
+                b.setColour(
+                    cached.colour !== undefined ? cached.colour : b.colour_,
+                    cached.colourSecondary,
+                    cached.colourTertiary
+                );
+            } else if (b.rendered) {
+                b.updateColour();
+            }
+        });
+    }
+
     handleScratchExtensionAdded (extensionInfo) {
         if (!extensionInfo) return;
         const {deviceId, categoryInfoArray} = extensionInfo;
@@ -873,21 +868,7 @@ class Blocks extends React.Component {
             }
         }
 
-        // Refresh colours for workspace blocks now that definitions are loaded
-        if (this.workspace) {
-            this.workspace.getAllBlocks(false).forEach(b => {
-                var cached = this._blockColourCache && this._blockColourCache[b.type];
-                if (cached && (cached.colour !== undefined || cached.colourSecondary !== undefined)) {
-                    b.setColour(
-                        cached.colour !== undefined ? cached.colour : b.colour_,
-                        cached.colourSecondary,
-                        cached.colourTertiary
-                    );
-                } else if (b.rendered) {
-                    b.updateColour();
-                }
-            });
-        }
+        this._restoreBlockColours();
 
         if (deviceId) {
             const currentDeviceCategory = this._selectedCategoryId ||
@@ -1257,7 +1238,7 @@ class Blocks extends React.Component {
         if (flyout.setScrollPos) {
             flyout.setScrollPos(0);
         }
-        } catch (_) { /* ignore */ }
+        } catch (err) { log.warn('_showStrictCategory error for', categoryId, err); }
     }
 
     handleSearchChange (e) {
@@ -1314,6 +1295,16 @@ class Blocks extends React.Component {
             input,
             this.props.vm.runtime.getAllVarNamesOfType(this.state.prompt.varType),
             variableOptions);
+        // Refresh the flyout to show new variable blocks. Blockly's
+        // refreshToolboxSelection_() is short-circuited because we override
+        // setToolboxRefreshEnabled to always keep toolboxRefreshEnabled_ false,
+        // so we must manually re-render the current category's content.
+        if (this.workspace && this.workspace.toolbox_) {
+            const currentCat = this.workspace.toolbox_.getSelectedCategoryId();
+            if (currentCat) {
+                this._showStrictCategory(currentCat);
+            }
+        }
         this.handlePromptClose();
     }
     handlePromptClose () {
@@ -1380,94 +1371,32 @@ class Blocks extends React.Component {
         /* eslint-enable no-unused-vars */
         return (
             <React.Fragment>
-                <div style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    height: '100%',
-                    position: 'relative'
-                }}>
-                    <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        padding: '6px 10px',
-                        height: 42,
-                        flexShrink: 0,
-                        background: '#FFFFFF',
-                        borderBottom: '1px solid rgba(0,0,0,0.08)',
-                        zIndex: 10,
-                        boxSizing: 'border-box'
-                    }}>
+                <div className={blocksStyles.outerWrapper}>
+                    <div className={blocksStyles.searchBar}>
                         <input
                             type="text"
                             placeholder="Buscar bloques..."
                             value={this.state.searchQuery}
                             onChange={this.handleSearchChange}
-                            style={{
-                                flex: 1,
-                                padding: '4px 8px',
-                                fontSize: '0.75rem',
-                                border: '1px solid rgba(0,0,0,0.12)',
-                                borderRadius: 4,
-                                outline: 'none',
-                                fontFamily: 'inherit'
-                            }}
+                            className={blocksStyles.searchInput}
                         />
                         {this.state.searchQuery ? (
                             <span
                                 onClick={this.handleSearchClear}
-                                style={{
-                                    cursor: 'pointer',
-                                    fontSize: '1rem',
-                                    fontWeight: 700,
-                                    color: '#fff',
-                                    padding: '2px 8px',
-                                    borderRadius: '50%',
-                                    background: '#999',
-                                    marginLeft: 6,
-                                    lineHeight: '1.4rem',
-                                    userSelect: 'none'
-                                }}
+                                className={blocksStyles.searchClearBtn}
                                 title="Limpiar búsqueda"
                             >✕</span>
                         ) : null}
                     </div>
-                    <div style={{
-                        flex: 1,
-                        position: 'relative',
-                        overflow: 'hidden'
-                    }}>
+                    <div className={blocksStyles.blocksContent}>
                         <DroppableBlocks
                             componentRef={this.setBlocks}
                             onDrop={this.handleDrop}
                             isFlyoutHidden={this.state.isFlyoutHidden}
                             {...props}
                         />
-                        <StrictFlyout
-                            workspace={this.workspace}
-                            scratchBlocks={this.ScratchBlocks}
-                            searchQuery={this.state.searchQuery}
-                            onSearchChange={this.handleSearchChange}
-                            onSearchClear={this.handleSearchClear}
-                        />
-                        <div ref={this._overlayRef} style={{
-                            position: 'absolute',
-                            inset: 0,
-                            zIndex: 100,
-                            background: 'rgba(238, 238, 238, 0.85)',
-                            display: 'none',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            pointerEvents: 'none',
-                            transition: 'opacity 0.15s ease'
-                        }}>
-                            <div style={{
-                                width: 32,
-                                height: 32,
-                                border: '3px solid #1F6F5F',
-                                borderTopColor: 'transparent',
-                                borderRadius: '50%',
-                                animation: 'blocklySpinner 0.6s linear infinite'
-                            }} />
+                        <div ref={this._overlayRef} className={blocksStyles.loadingOverlay}>
+                            <div className={blocksStyles.loadingSpinner} />
                         </div>
                     </div>
                 </div>
@@ -1582,6 +1511,40 @@ Blocks.propTypes = {
     })
 };
 
+Blocks.getThemeColours = function () {
+    const isDark = document.documentElement.classList.contains('dark-theme');
+    if (isDark) {
+        return {
+            workspace: '#000000',
+            flyout: '#080808',
+            toolbox: '#080808',
+            toolboxSelected: '#121212',
+            scrollbar: '#222222',
+            scrollbarHover: '#3a3a3a',
+            insertionMarker: '#ffffff',
+            insertionMarkerOpacity: 0.2,
+            fieldShadow: 'rgba(0, 0, 0, 0.3)',
+            dragShadowOpacity: 0.6,
+            textField: '#333333',
+            valueReportBackground: '#1a1a1a',
+            valueReportBorder: '#333333',
+            replacementGlow: '#4fc3a1'
+        };
+    }
+    return {
+        workspace: '#F9F9F9',
+        flyout: '#F9F9F9',
+        toolbox: '#FFFFFF',
+        toolboxSelected: '#E9EEF2',
+        scrollbar: '#CECDCE',
+        scrollbarHover: '#CECDCE',
+        insertionMarker: '#000000',
+        insertionMarkerOpacity: 0.2,
+        fieldShadow: 'rgba(255, 255, 255, 0.3)',
+        dragShadowOpacity: 0.6
+    };
+};
+
 Blocks.defaultOptions = {
     zoom: {
         controls: true,
@@ -1593,18 +1556,7 @@ Blocks.defaultOptions = {
         length: 2,
         colour: '#ddd'
     },
-    colours: {
-        workspace: '#F9F9F9',
-        flyout: '#F9F9F9',
-        toolbox: '#FFFFFF',
-        toolboxSelected: '#E9EEF2',
-        scrollbar: '#CECDCE',
-        scrollbarHover: '#CECDCE',
-        insertionMarker: '#000000',
-        insertionMarkerOpacity: 0.2,
-        fieldShadow: 'rgba(255, 255, 255, 0.3)',
-        dragShadowOpacity: 0.6
-    },
+    colours: Blocks.getThemeColours(),
     comments: true,
     collapse: false,
     sounds: false,
@@ -1651,7 +1603,7 @@ const mapDispatchToProps = dispatch => ({
         dispatch(openConnectionModal());
     },
     onOpenSoundRecorder: () => {
-        dispatch(activateTab(SOUNDS_TAB_INDEX));
+        dispatch(activateTab(BLOCKS_TAB_INDEX));
         dispatch(openSoundRecorder());
     },
     onRequestCloseExtensionLibrary: () => {

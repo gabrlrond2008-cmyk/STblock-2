@@ -17,7 +17,7 @@
     flex-grow: 1;
     flex-basis: 0;
     min-height: 0;
-    border: 1px solid $ui-tertiary;
+    border: 1px solid var(--ui-tertiary);
     box-sizing: border-box;
     border-radius: 0.5rem;
     overflow: hidden;
@@ -25,21 +25,21 @@
 }
 
 .code-editor-wrapper:hover {
-    border-color: $ui-black-transparent;
+    border-color: var(--ui-black-transparent);
 }
 
 .hardware-console-wrapper {
-    border: 1px solid $ui-tertiary;
+    border: 1px solid var(--ui-tertiary);
     box-sizing: border-box;
     border-radius: 0.5rem;
     margin-top: $space;
-    background-color: $ui-primary;
+    background-color: var(--ui-primary);
     overflow: hidden;
     transition: border-color 150ms ease;
 }
 
 .hardware-console-wrapper:hover {
-    border-color: $ui-black-transparent;
+    border-color: var(--ui-black-transparent);
 }
 
 .button:hover {
@@ -52,7 +52,7 @@
     top: 0;
     right: 0;
     border: none;
-    background-color: $ui-primary;
+    background-color: var(--ui-primary);
     height: 34px;
     width: 34px;
     border-radius: 0 0.5rem 0 0.5rem;
@@ -62,7 +62,7 @@
 }
 
 .lock-button:hover {
-    background-color: $ui-secondary;
+    background-color: var(--ui-secondary);
     opacity: 1;
 }
 

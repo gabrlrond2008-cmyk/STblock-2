@@ -48,6 +48,7 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
                 guiKey: 0
             };
             bindAll(this, [
+                'handleAutoDetectDevice',
                 'handleContinueLastProject',
                 'handleOpenDeviceFlow',
                 'handleProjectTelemetryEvent',
@@ -94,6 +95,7 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
             ipcRenderer.on('setPlatform', (event, args) => {
                 this.platform = args;
             });
+            ipcRenderer.on('auto-detect-device', this.handleAutoDetectDevice);
         }
         componentDidUpdate (prevProps) {
             if (prevProps.locale !== this.props.locale) {
@@ -105,6 +107,7 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
         }
         componentWillUnmount () {
             ipcRenderer.removeListener('setTitleFromSave', this.handleSetTitleFromSave);
+            ipcRenderer.removeListener('auto-detect-device', this.handleAutoDetectDevice);
         }
         handleClickAbout () {
             ipcRenderer.send('open-about-window');
@@ -135,6 +138,27 @@ const ScratchDesktopGUIHOC = function (WrappedComponent) {
         }
         handleStorageInit (storageInstance) {
             storageInstance.addHelper(new ElectronStorageHelper(storageInstance));
+        }
+        handleAutoDetectDevice (event, {deviceId, name, pnpid, candidates}) {
+            if (!this.props.vm || !this.props.vm.extensionManager || !this.props.vm.runtime) return;
+
+            const currentDevice = this.props.vm.runtime.getDevice();
+            if (currentDevice && currentDevice.deviceId === deviceId) return;
+
+            const deviceData = (this._deviceDataList || []).find(d => d.deviceId === deviceId);
+            if (!deviceData) return;
+
+            this.props.vm.extensionManager.loadDeviceURL(deviceData)
+                .then(() => {
+                    this.props.vm.extensionManager.getDeviceExtensionsList()
+                        .then(() => {
+                            this.props.vm.installDeviceExtensions(
+                                deviceData.deviceExtensions || []
+                            );
+                        })
+                        .catch(() => {});
+                })
+                .catch(() => {});
         }
         async handleContinueLastProject () {
             if (this.state.isLoadingLastProject) return;
